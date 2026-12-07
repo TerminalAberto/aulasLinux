@@ -1,41 +1,61 @@
-# Linux na prática · Guia de comandos
+<a id="topo"></a>
 
-Guia de referência das aulas **Linux na prática** do canal [Terminal Aberto](https://www.youtube.com/@OpenTerm): diretórios, arquivos, permissões, usuários, processos e serviços, rede e firewall.
+<p align="center">
+  <img src="assets/banner.png" alt="Linux na prática · guia de comandos" width="100%">
+</p>
 
-Todos os comandos foram pensados para **Ubuntu Server** (e derivados do Debian), rodando numa máquina virtual de laboratório. Em outras distribuições a maioria funciona igual; as diferenças estão indicadas.
+<p align="center">
+  <a href="https://www.youtube.com/@OpenTerm"><img src="https://img.shields.io/badge/YouTube-Terminal%20Aberto-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="YouTube"></a>
+  <img src="https://img.shields.io/badge/Ubuntu-Server-E95420?style=for-the-badge&logo=ubuntu&logoColor=white" alt="Ubuntu Server">
+  <img src="https://img.shields.io/badge/Shell-Bash-3dff8f?style=for-the-badge&logo=gnubash&logoColor=0a0e13" alt="Bash">
+  <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br"><img src="https://img.shields.io/badge/licen%C3%A7a-CC%20BY%204.0-5cc8ff?style=for-the-badge" alt="Licença CC BY 4.0"></a>
+</p>
 
-> ⚠️ **Pratique numa VM com snapshot.** Alguns comandos deste guia apagam arquivos, mudam permissões ou fecham portas. Num laboratório, um erro se desfaz em um clique.
+<h3 align="center">Guia de referência das aulas <b>Linux na prática</b> da playlist Aula Aberta</h3>
+
+<p align="center">
+  Diretórios, arquivos, permissões, usuários, processos, serviços, rede e firewall:<br>
+  os comandos do dia a dia de quem cuida de um servidor Linux, explicados em português.
+</p>
+
+<br>
+
+> [!WARNING]
+> **Pratique numa VM com snapshot.** Alguns comandos deste guia apagam arquivos, mudam permissões ou fecham portas. Num laboratório, um erro se desfaz em um clique.
+
+## 🎬 As aulas
+
+| Aula | Assunto | Seções do guia |
+|:--:|:--|:--|
+| **06** | Diretórios e arquivos | [1](#s1) a [9](#s9) |
+| **07** | Usuários, grupos e permissões | [10](#s10) a [12](#s12) |
+| **08** | Rede e firewall | [18](#s18) a [20](#s20) |
+| **extra** | Processos, serviços, logs, disco, pacotes, SSH e checklist | [13](#s13) a [17](#s17), [19](#s19), [21](#s21) e [22](#s22) |
+
+> [!TIP]
+> Todos os comandos foram testados em **Ubuntu Server** e funcionam também em Debian e derivados. Para ir direto a um comando, use `Ctrl + F` nesta página.
+
+<p align="center"><img src="assets/servidor_muitos_servicos.jpg" alt="Um servidor Linux: muitos serviços para muitos usuários" width="760"></p>
+
+<p align="center"><i>Um servidor Linux é um lugar onde muitos serviços rodam para muitos usuários.</i></p>
+
+## 🗂️ Sumário
+
+| ⌨️ <a href="#s1">1. O prompt e os atalhos do terminal</a> | 🆘 <a href="#s2">2. Pedindo ajuda</a> | 📁 <a href="#s3">3. Diretórios</a> |
+|:--|:--|:--|
+| 🌳 <a href="#s4">4. A árvore do Linux</a> | 📄 <a href="#s5">5. Arquivos</a> | ✏️ <a href="#s6">6. Editando arquivos</a> |
+| 🔎 <a href="#s7">7. Procurando arquivos e conteúdo</a> | 🔀 <a href="#s8">8. Redirecionamento e pipe</a> | 📦 <a href="#s9">9. Compactando e arquivando</a> |
+| 👥 <a href="#s10">10. Usuários e grupos</a> | 🔐 <a href="#s11">11. Permissões</a> | 🛡️ <a href="#s12">12. sudo e root</a> |
+| ⚙️ <a href="#s13">13. Processos</a> | 🔁 <a href="#s14">14. Serviços com systemd</a> | 📜 <a href="#s15">15. Logs</a> |
+| 💾 <a href="#s16">16. Disco, memória e sistema</a> | 📥 <a href="#s17">17. Pacotes e atualizações</a> | 🌐 <a href="#s18">18. Rede</a> |
+| 🔑 <a href="#s19">19. SSH e cópia de arquivos</a> | 🧱 <a href="#s20">20. Firewall com ufw</a> | ✅ <a href="#s21">21. Checklist diário do administrador</a> |
+| ☠️ <a href="#s22">22. Comandos perigosos</a> |  |  |
 
 ---
 
-## Sumário
+<a id="s1"></a>
 
-1. [O prompt e os atalhos do terminal](#1-o-prompt-e-os-atalhos-do-terminal)
-2. [Pedindo ajuda](#2-pedindo-ajuda)
-3. [Diretórios: onde estou e para onde vou](#3-diretórios-onde-estou-e-para-onde-vou)
-4. [A árvore do Linux](#4-a-árvore-do-linux)
-5. [Arquivos: criar, ler, copiar, mover, apagar](#5-arquivos-criar-ler-copiar-mover-apagar)
-6. [Editando arquivos](#6-editando-arquivos)
-7. [Procurando arquivos e conteúdo](#7-procurando-arquivos-e-conteúdo)
-8. [Redirecionamento e pipe](#8-redirecionamento-e-pipe)
-9. [Compactando e arquivando](#9-compactando-e-arquivando)
-10. [Usuários e grupos](#10-usuários-e-grupos)
-11. [Permissões](#11-permissões)
-12. [sudo e root](#12-sudo-e-root)
-13. [Processos](#13-processos)
-14. [Serviços com systemd](#14-serviços-com-systemd)
-15. [Logs](#15-logs)
-16. [Disco, memória e sistema](#16-disco-memória-e-sistema)
-17. [Pacotes e atualizações](#17-pacotes-e-atualizações)
-18. [Rede](#18-rede)
-19. [SSH e cópia de arquivos](#19-ssh-e-cópia-de-arquivos)
-20. [Firewall com ufw](#20-firewall-com-ufw)
-21. [Checklist diário do administrador](#21-checklist-diário-do-administrador)
-22. [Comandos perigosos](#22-comandos-perigosos)
-
----
-
-## 1. O prompt e os atalhos do terminal
+## ⌨️ 1. O prompt e os atalhos do terminal
 
 ```
 jorge@srv-lab:~$
@@ -64,9 +84,13 @@ history | grep apt   # procura no histórico
 !42                  # executa o comando de número 42 do histórico
 ```
 
+<p align="right"><a href="#topo">⬆ voltar ao topo</a></p>
+
 ---
 
-## 2. Pedindo ajuda
+<a id="s2"></a>
+
+## 🆘 2. Pedindo ajuda
 
 | Comando | O que faz |
 |---|---|
@@ -84,9 +108,13 @@ man -k firewall
 which python3
 ```
 
+<p align="right"><a href="#topo">⬆ voltar ao topo</a></p>
+
 ---
 
-## 3. Diretórios: onde estou e para onde vou
+<a id="s3"></a>
+
+## 📁 3. Diretórios: onde estou e para onde vou
 
 | Comando | O que faz |
 |---|---|
@@ -111,6 +139,8 @@ which python3
 
 ### Caminho absoluto x relativo
 
+<p align="center"><img src="assets/caminhos.jpg" alt="Caminho absoluto e relativo" width="760"></p>
+
 ```bash
 cd /home/jorge/projetos   # absoluto: começa na raiz, funciona de qualquer lugar
 cd projetos               # relativo: parte da pasta atual
@@ -126,9 +156,15 @@ cd ./script.sh            # ./ = "nesta pasta"
 | `..` | Pasta de cima |
 | `-` | Pasta anterior (com `cd`) |
 
+<p align="right"><a href="#topo">⬆ voltar ao topo</a></p>
+
 ---
 
-## 4. A árvore do Linux
+<a id="s4"></a>
+
+## 🌳 4. A árvore do Linux
+
+<p align="center"><img src="assets/arvore_diretorios.jpg" alt="Árvore de diretórios do Linux" width="760"></p>
 
 ```
 /
@@ -167,9 +203,13 @@ Arquivos que vale conhecer:
 | `/var/log/syslog` | Log geral do sistema |
 | `/var/log/ufw.log` | Bloqueios do firewall |
 
+<p align="right"><a href="#topo">⬆ voltar ao topo</a></p>
+
 ---
 
-## 5. Arquivos: criar, ler, copiar, mover, apagar
+<a id="s5"></a>
+
+## 📄 5. Arquivos: criar, ler, copiar, mover, apagar
 
 ### Criar
 
@@ -226,9 +266,13 @@ ln -s /var/log/syslog ~/syslog-atalho   # cria atalho (link simbólico)
 ls -l ~/syslog-atalho                   # mostra para onde aponta
 ```
 
+<p align="right"><a href="#topo">⬆ voltar ao topo</a></p>
+
 ---
 
-## 6. Editando arquivos
+<a id="s6"></a>
+
+## ✏️ 6. Editando arquivos
 
 ### nano (recomendado para começar)
 
@@ -259,9 +303,13 @@ sudo nano /etc/hosts      # arquivos do sistema precisam de sudo
 | `:q!` | Sai sem salvar |
 | `/palavra` | Procura |
 
+<p align="right"><a href="#topo">⬆ voltar ao topo</a></p>
+
 ---
 
-## 7. Procurando arquivos e conteúdo
+<a id="s7"></a>
+
+## 🔎 7. Procurando arquivos e conteúdo
 
 ### find: procura arquivos pelo nome, tipo, tamanho, data
 
@@ -295,9 +343,15 @@ which nginx           # onde está um programa
 whereis ssh           # programa, configuração e manual
 ```
 
+<p align="right"><a href="#topo">⬆ voltar ao topo</a></p>
+
 ---
 
-## 8. Redirecionamento e pipe
+<a id="s8"></a>
+
+## 🔀 8. Redirecionamento e pipe
+
+<p align="center"><img src="assets/maior_e_maior_maior.jpg" alt="Diferença entre > e >>" width="760"></p>
 
 | Símbolo | O que faz | Exemplo |
 |---|---|---|
@@ -328,9 +382,13 @@ echo "texto" | tee arquivo.txt                       # mostra na tela E grava no
 
 Comandos úteis para encadear: `sort`, `uniq`, `cut`, `awk`, `sed`, `tr`, `head`, `tail`, `wc`, `tee`, `xargs`.
 
+<p align="right"><a href="#topo">⬆ voltar ao topo</a></p>
+
 ---
 
-## 9. Compactando e arquivando
+<a id="s9"></a>
+
+## 📦 9. Compactando e arquivando
 
 ```bash
 tar -czvf backup.tar.gz pasta/        # cria arquivo compactado
@@ -345,9 +403,13 @@ gunzip arquivo.log.gz                 # descompacta
 
 Opções do `tar`: `c` criar · `x` extrair · `t` listar · `z` gzip · `v` mostrar progresso · `f` nome do arquivo.
 
+<p align="right"><a href="#topo">⬆ voltar ao topo</a></p>
+
 ---
 
-## 10. Usuários e grupos
+<a id="s10"></a>
+
+## 👥 10. Usuários e grupos
 
 | Comando | O que faz |
 |---|---|
@@ -375,13 +437,20 @@ Opções do `tar`: `c` criar · `x` extrair · `t` listar · `z` gzip · `v` mos
 | `su - maria` | Entra como maria |
 | `sudo -u maria comando` | Executa um comando como maria |
 
+> [!NOTE]
 > Depois de adicionar alguém a um grupo, a mudança vale no **próximo login** dessa pessoa.
+
+<p align="right"><a href="#topo">⬆ voltar ao topo</a></p>
 
 ---
 
-## 11. Permissões
+<a id="s11"></a>
+
+## 🔐 11. Permissões
 
 ### Lendo o `ls -l`
+
+<p align="center"><img src="assets/permissoes.jpg" alt="Lendo as permissões" width="760"></p>
 
 ```
 -rwxr-xr--  1  jorge  equipe  1234  dez  3 19:00  script.sh
@@ -415,6 +484,8 @@ chmod -R g+w pasta/       # aplica em tudo dentro da pasta
 `u` dono · `g` grupo · `o` outros · `a` todos · `+` adiciona · `-` retira · `=` define
 
 ### chmod com números
+
+<p align="center"><img src="assets/chmod_numeros.jpg" alt="chmod com números" width="760"></p>
 
 Some os valores: **r = 4, w = 2, x = 1**.
 
@@ -452,9 +523,13 @@ stat -c "%a %n" arquivo  # mostra a permissão em número
 namei -l /var/www/site/index.html   # permissões de cada pasta do caminho
 ```
 
+<p align="right"><a href="#topo">⬆ voltar ao topo</a></p>
+
 ---
 
-## 12. sudo e root
+<a id="s12"></a>
+
+## 🛡️ 12. sudo e root
 
 | Comando | O que faz |
 |---|---|
@@ -465,11 +540,16 @@ namei -l /var/www/site/index.html   # permissões de cada pasta do caminho
 | `sudo -u maria comando` | Executa como outro usuário |
 | `sudo visudo` | Edita as regras do sudo com checagem de erro |
 
+> [!IMPORTANT]
 > Use `sudo` só quando precisa. Nunca trabalhe o dia todo logado como root. Tudo que você faz com `sudo` fica registrado em `/var/log/auth.log`.
+
+<p align="right"><a href="#topo">⬆ voltar ao topo</a></p>
 
 ---
 
-## 13. Processos
+<a id="s13"></a>
+
+## ⚙️ 13. Processos
 
 | Comando | O que faz |
 |---|---|
@@ -489,9 +569,13 @@ namei -l /var/www/site/index.html   # permissões de cada pasta do caminho
 | `nohup comando &` | Continua rodando mesmo se você sair |
 | `uptime` | Há quanto tempo o servidor está ligado e a carga |
 
+<p align="right"><a href="#topo">⬆ voltar ao topo</a></p>
+
 ---
 
-## 14. Serviços com systemd
+<a id="s14"></a>
+
+## 🔁 14. Serviços com systemd
 
 | Comando | O que faz |
 |---|---|
@@ -510,9 +594,13 @@ namei -l /var/www/site/index.html   # permissões de cada pasta do caminho
 | `sudo systemctl reboot` | Reinicia o servidor |
 | `sudo systemctl poweroff` | Desliga o servidor |
 
+<p align="right"><a href="#topo">⬆ voltar ao topo</a></p>
+
 ---
 
-## 15. Logs
+<a id="s15"></a>
+
+## 📜 15. Logs
 
 ```bash
 sudo tail -n 50 /var/log/auth.log        # últimos logins e usos do sudo
@@ -531,9 +619,13 @@ journalctl --disk-usage                  # quanto espaço os logs ocupam
 dmesg | tail                             # mensagens do kernel (discos, USB, rede)
 ```
 
+<p align="right"><a href="#topo">⬆ voltar ao topo</a></p>
+
 ---
 
-## 16. Disco, memória e sistema
+<a id="s16"></a>
+
+## 💾 16. Disco, memória e sistema
 
 | Comando | O que faz |
 |---|---|
@@ -552,9 +644,13 @@ dmesg | tail                             # mensagens do kernel (discos, USB, red
 | `timedatectl` | Data, hora e fuso horário |
 | `sudo timedatectl set-timezone America/Sao_Paulo` | Ajusta o fuso |
 
+<p align="right"><a href="#topo">⬆ voltar ao topo</a></p>
+
 ---
 
-## 17. Pacotes e atualizações
+<a id="s17"></a>
+
+## 📥 17. Pacotes e atualizações
 
 | Comando | O que faz |
 |---|---|
@@ -572,11 +668,16 @@ dmesg | tail                             # mensagens do kernel (discos, USB, red
 | `apt list --upgradable` | Lista o que tem atualização |
 | `sudo apt install unattended-upgrades` | Atualizações de segurança automáticas |
 
+> [!NOTE]
 > Em Fedora/RHEL o equivalente é `dnf` (`sudo dnf upgrade`, `sudo dnf install nginx`).
+
+<p align="right"><a href="#topo">⬆ voltar ao topo</a></p>
 
 ---
 
-## 18. Rede
+<a id="s18"></a>
+
+## 🌐 18. Rede
 
 ### Quem eu sou na rede
 
@@ -661,9 +762,13 @@ network:
         addresses: [1.1.1.1, 8.8.8.8]
 ```
 
+<p align="right"><a href="#topo">⬆ voltar ao topo</a></p>
+
 ---
 
-## 19. SSH e cópia de arquivos
+<a id="s19"></a>
+
+## 🔑 19. SSH e cópia de arquivos
 
 ```bash
 ssh usuario@192.168.0.57                 # conecta no servidor
@@ -680,15 +785,23 @@ scp -r pasta/ usuario@IP:/home/usuario/          # envia pasta
 rsync -avz pasta/ usuario@IP:/home/usuario/pasta/ # sincroniza (só manda o que mudou)
 ```
 
+> [!TIP]
 > No Windows 10/11, o `ssh`, o `scp` e o `ssh-keygen` já vêm instalados no Terminal/PowerShell.
+
+<p align="right"><a href="#topo">⬆ voltar ao topo</a></p>
 
 ---
 
-## 20. Firewall com ufw
+<a id="s20"></a>
 
-> ⚠️ **Antes de ligar o firewall num servidor acessado por SSH, libere o SSH.** Se inverter a ordem, você se tranca para fora. Na VM, a saída é abrir a janela do VirtualBox e rodar `sudo ufw disable`.
+## 🧱 20. Firewall com ufw
+
+> [!CAUTION]
+> **Antes de ligar o firewall num servidor acessado por SSH, libere o SSH.** Se inverter a ordem, você se tranca para fora. Na VM, a saída é abrir a janela do VirtualBox e rodar `sudo ufw disable`.
 
 ### A ordem que salva
+
+<p align="center"><img src="assets/ufw_ordem.jpg" alt="A ordem certa no ufw" width="760"></p>
 
 ```bash
 sudo ufw status                    # ver se está ligado
@@ -729,6 +842,7 @@ sudo ufw status verbose            # confere regras e políticas
 | `sudo ufw logging on` | Liga o registro de bloqueios |
 | `sudo tail -f /var/log/ufw.log` | Acompanha os bloqueios (`[UFW BLOCK]`) |
 
+> [!NOTE]
 > O ufw permite ping (ICMP echo) por padrão, mesmo com `deny incoming`. Segurança de verdade é fechar as portas dos serviços.
 
 ### Testando de outro computador
@@ -738,11 +852,15 @@ nc -zv IP-DO-SERVIDOR 8080                       # Linux/macOS
 Test-NetConnection IP-DO-SERVIDOR -Port 8080     # Windows PowerShell
 ```
 
+<p align="right"><a href="#topo">⬆ voltar ao topo</a></p>
+
 ---
 
-## 21. Checklist diário do administrador
+<a id="s21"></a>
 
-Uma verificação rápida para fazer todo dia:
+## ✅ 21. Checklist diário do administrador
+
+Uma verificação rápida para fazer todo dia. O mesmo roteiro está pronto no arquivo [`checklist.sh`](checklist.sh).
 
 ```bash
 whoami                              # quem sou eu
@@ -758,7 +876,10 @@ last -n 10                          # últimos logins
 apt list --upgradable 2>/dev/null   # atualizações pendentes
 ```
 
-Script pronto (`checklist.sh`):
+<details>
+<summary><b>Ver o script <code>checklist.sh</code></b></summary>
+
+
 
 ```bash
 #!/usr/bin/env bash
@@ -773,16 +894,25 @@ echo; echo "-- Senhas erradas hoje:"; sudo grep "$(date '+%b %e')" /var/log/auth
 echo; echo "-- Atualizações pendentes:"; apt list --upgradable 2>/dev/null | tail -n +2 | wc -l
 ```
 
+</details>
+
+Para rodar:
+
 ```bash
 chmod +x checklist.sh
 ./checklist.sh
 ```
 
+<p align="right"><a href="#topo">⬆ voltar ao topo</a></p>
+
 ---
 
-## 22. Comandos perigosos
+<a id="s22"></a>
 
-Conheça para **não** usar sem pensar:
+## ☠️ 22. Comandos perigosos
+
+> [!WARNING]
+> Conheça para **não** usar sem pensar. Nunca rode nenhum deles num servidor de verdade.
 
 | Comando | Por que é perigoso |
 |---|---|
@@ -796,8 +926,18 @@ Conheça para **não** usar sem pensar:
 | `curl site \| sudo bash` | Executa como root um script que você não leu |
 | `sudo ufw enable` sem liberar o SSH | Tranca você para fora do servidor remoto |
 
+<p align="right"><a href="#topo">⬆ voltar ao topo</a></p>
+
 ---
 
-## Licença
+<a id="licenca"></a>
 
-Material de estudo do canal **Terminal Aberto**, de Jorge Scatolin · [P&S DataSec](https://psdatasec.com.br). Pode usar e compartilhar citando a fonte.
+## 📄 Licença
+
+Material de estudo do canal **[Terminal Aberto](https://www.youtube.com/@OpenTerm)**, de Jorge Scatolin · [P&S DataSec](https://psdatasec.com.br).
+
+Distribuído sob a licença [Creative Commons Atribuição 4.0 (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/deed.pt-br): pode usar, adaptar e compartilhar, desde que cite a fonte.
+
+<p align="center">
+  <sub>Gostou? Deixe uma ⭐ no repositório e assista às aulas no <a href="https://www.youtube.com/@OpenTerm">Terminal Aberto</a>.</sub>
+</p>
