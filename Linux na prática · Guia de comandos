@@ -1,166 +1,281 @@
-<a id="topo"></a>
-
-<h1 align="center">🐧 Linux na prática</h1>
-<p align="center"><b>Guia de comandos para quem administra servidores</b></p>
-
-<p align="center">
-  <a href="https://www.youtube.com/@OpenTerm"><img src="https://img.shields.io/badge/YouTube-Terminal%20Aberto-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="YouTube"></a>
-  <img src="https://img.shields.io/badge/Ubuntu-Server-E95420?style=for-the-badge&logo=ubuntu&logoColor=white" alt="Ubuntu Server">
-  <img src="https://img.shields.io/badge/Shell-Bash-3dff8f?style=for-the-badge&logo=gnubash&logoColor=0a0e13" alt="Bash">
-  <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br"><img src="https://img.shields.io/badge/licen%C3%A7a-CC%20BY%204.0-5cc8ff?style=for-the-badge" alt="Licença CC BY 4.0"></a>
-</p>
-
-<h3 align="center">Guia de referência das aulas <b>Linux na prática</b> da playlist Aula Aberta</h3>
-
-<p align="center">
-  Diretórios, arquivos, permissões, usuários, processos, serviços, rede e firewall:<br>
-  os comandos do dia a dia de quem cuida de um servidor Linux, explicados em português.
-</p>
-
-<br>
-
-> [!WARNING]
-> **Pratique numa VM com snapshot.** Alguns comandos deste guia apagam arquivos, mudam permissões ou fecham portas. Num laboratório, um erro se desfaz em um clique.
-
-## 🎬 As aulas
-
-| Aula | Assunto | Seções do guia |
-|:--:|:--|:--|
-| **06** | Diretórios e arquivos | [1](#s1) a [9](#s9) |
-| **07** | Usuários, grupos e permissões | [10](#s10) a [12](#s12) |
-| **08** | Rede e firewall | [18](#s18) a [20](#s20) |
-| **extra** | Processos, serviços, logs, disco, pacotes, SSH e checklist | [13](#s13) a [17](#s17), [19](#s19), [21](#s21) e [22](#s22) |
-
-> [!TIP]
-> Todos os comandos foram testados em **Ubuntu Server** e funcionam também em Debian e derivados. Para ir direto a um comando, use `Ctrl + F` nesta página.
-
-> *Um servidor Linux é um lugar onde muitos serviços rodam para muitos usuários.*
-
-## 🗂️ Sumário
-
-| ⌨️ <a href="#s1">1. O prompt e os atalhos do terminal</a> | 🆘 <a href="#s2">2. Pedindo ajuda</a> | 📁 <a href="#s3">3. Diretórios</a> |
-|:--|:--|:--|
-| 🌳 <a href="#s4">4. A árvore do Linux</a> | 📄 <a href="#s5">5. Arquivos</a> | ✏️ <a href="#s6">6. Editando arquivos</a> |
-| 🔎 <a href="#s7">7. Procurando arquivos e conteúdo</a> | 🔀 <a href="#s8">8. Redirecionamento e pipe</a> | 📦 <a href="#s9">9. Compactando e arquivando</a> |
-| 👥 <a href="#s10">10. Usuários e grupos</a> | 🔐 <a href="#s11">11. Permissões</a> | 🛡️ <a href="#s12">12. sudo e root</a> |
-| ⚙️ <a href="#s13">13. Processos</a> | 🔁 <a href="#s14">14. Serviços com systemd</a> | 📜 <a href="#s15">15. Logs</a> |
-| 💾 <a href="#s16">16. Disco, memória e sistema</a> | 📥 <a href="#s17">17. Pacotes e atualizações</a> | 🌐 <a href="#s18">18. Rede</a> |
-| 🔑 <a href="#s19">19. SSH e cópia de arquivos</a> | 🧱 <a href="#s20">20. Firewall com ufw</a> | ✅ <a href="#s21">21. Checklist diário do administrador</a> |
-| ☠️ <a href="#s22">22. Comandos perigosos</a> |  |  |
-
----
-
-<a id="s1"></a>
-
-## ⌨️ 1. O prompt e os atalhos do terminal
-
-```
-jorge@srv-lab:~$
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linux na prática · Guia de comandos · Terminal Aberto</title>
+<meta name="claude:search" content="Guia de comandos Linux em uma página escura com cara de terminal. Tem menu lateral com 22 seções, busca de comandos e botão para copiar cada bloco. Cobre diretórios, arquivos, permissões, usuários, serviços, rede e firewall ufw, como uma cheat sheet de Linux.">
+<meta name="description" content="Guia de comandos Linux das aulas Linux na prática, do canal Terminal Aberto.">
+<style>:root{--bg:#0a0e13;--p:#10161e;--p2:#151c26;--l:#232d3a;--t:#e6edf3;--d:#8b98a8;--g:#3dff8f;--a:#ffb547;--b:#5cc8ff;--r:#ff5f57;--u:#b48cff;--mono:ui-monospace,"JetBrains Mono","Cascadia Code","SF Mono",Consolas,"Liberation Mono",monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--t);font:16px/1.65 var(--sans);background-image:linear-gradient(rgba(61,255,143,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(61,255,143,.035) 1px,transparent 1px);background-size:40px 40px}
+a{color:var(--b);text-decoration:none}a:hover{text-decoration:underline}
+aside{position:fixed;inset:0 auto 0 0;width:290px;background:rgba(13,19,26,.96);border-right:1px solid var(--l);padding:22px 14px;overflow-y:auto;z-index:5}
+.brand{font:800 18px var(--mono);padding:0 8px 16px}.brand b,.kicker b{color:var(--g)}
+#q{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l);background:var(--bg);color:var(--t);font:14px var(--mono);outline:none;margin-bottom:12px}#q:focus{border-color:var(--g);box-shadow:0 0 0 3px rgba(61,255,143,.15)}
+nav a{display:flex;gap:10px;align-items:center;padding:7px 10px;border-radius:7px;color:var(--d);font-size:14px;border-left:2px solid transparent}
+nav a:hover{background:var(--p2);color:var(--t);text-decoration:none}nav a.on{color:var(--g);background:rgba(61,255,143,.07);border-left-color:var(--g)}nav a.hide{display:none}
+.ic{width:22px;text-align:center}
+main{margin-left:290px;padding:40px 56px 60px;max-width:1180px}
+.hero{padding:30px 0 10px}.kicker{font:800 17px var(--mono)}.kicker span{color:var(--d);font-weight:400}
+h1{font:800 clamp(40px,6vw,72px)/1.1 var(--mono);margin:18px 0 10px;letter-spacing:-1px}
+.cur{display:inline-block;width:.5em;height:.9em;background:var(--g);margin-left:10px;vertical-align:-6px;animation:bl 1.1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+.sub{color:var(--d);font-size:19px;max-width:760px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0}.chips span{font:700 14px var(--mono);padding:6px 16px;border-radius:99px;border:1.5px solid;background:var(--p)}
+.c1{color:var(--g)}.c2{color:var(--b)}.c3{color:var(--a)}.c4{color:var(--r)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:26px 0}
+.card{background:var(--p);border:1px solid var(--l);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:4px;color:var(--t);transition:.15s}
+.card:hover{border-color:var(--g);transform:translateY(-2px);text-decoration:none}.card small{font:700 12px var(--mono);color:var(--g);text-transform:uppercase;letter-spacing:1px}.card span{color:var(--d);font-size:13px}
+section{background:rgba(16,22,30,.85);border:1px solid var(--l);border-radius:14px;padding:28px 32px;margin:26px 0;position:relative}
+section header{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--l);padding-bottom:14px;margin-bottom:8px}
+.num{font:800 15px var(--mono);color:var(--bg);background:var(--g);border-radius:7px;padding:3px 8px}
+h2{margin:0;font-size:24px;flex:1}h3{font-size:18px;margin:26px 0 8px;color:var(--a)}
+.tag{font:700 12px var(--mono);padding:4px 10px;border-radius:99px;border:1px solid}.t06{color:var(--g)}.t07{color:var(--b)}.t08{color:var(--a)}.textra{color:var(--u)}
+code{font:14px var(--mono);background:var(--p2);border:1px solid var(--l);padding:1px 6px;border-radius:5px;color:var(--g)}
+.term{border:1px solid var(--l);border-radius:10px;overflow:hidden;margin:16px 0;background:#070a0e}
+.bar{display:flex;align-items:center;gap:7px;padding:8px 12px;background:var(--p2);border-bottom:1px solid var(--l)}
+.bar i{width:11px;height:11px;border-radius:50%;background:var(--r)}.bar i:nth-child(2){background:var(--a)}.bar i:nth-child(3){background:var(--g)}
+.bar span{font:12px var(--mono);color:var(--d);margin-left:8px;flex:1}
+.copy{font:12px var(--mono);background:transparent;color:var(--d);border:1px solid var(--l);border-radius:6px;padding:3px 10px;cursor:pointer}.copy:hover{color:var(--g);border-color:var(--g)}.copy.ok{color:var(--g)}
+pre{margin:0;padding:16px 18px;overflow-x:auto}pre code{background:none;border:0;padding:0;color:#c9d6e2;font-size:14px;line-height:1.6}
+.tw{overflow-x:auto;margin:14px 0}table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font:700 13px var(--mono);color:var(--d);text-transform:uppercase;letter-spacing:.5px;border-bottom:2px solid var(--l);padding:10px 12px}
+td{border-bottom:1px solid var(--l);padding:9px 12px;vertical-align:top}tr:hover td{background:rgba(92,200,255,.04)}td code{white-space:nowrap}
+blockquote{margin:16px 0;padding:12px 18px;border-radius:10px;border:1px solid;border-left-width:4px}
+blockquote p{margin:0}.note{border-color:rgba(92,200,255,.35);border-left-color:var(--b);background:rgba(92,200,255,.06)}
+.warn{border-color:rgba(255,95,87,.35);border-left-color:var(--r);background:rgba(255,95,87,.07)}.warn p::before{content:"⚠  ";color:var(--r);font-weight:800}
+.top{position:absolute;right:24px;bottom:14px;font:12px var(--mono);color:var(--d)}
+#none{color:var(--d);font-family:var(--mono)}
+footer{color:var(--d);font-size:14px;border-top:1px solid var(--l);margin-top:40px;padding-top:20px}
+#menu{display:none;position:fixed;top:14px;right:14px;z-index:9;background:var(--p2);color:var(--g);border:1px solid var(--l);border-radius:8px;font-size:20px;padding:6px 12px}
+@media(max-width:900px){aside{transform:translateX(-100%);transition:.2s;width:280px}aside.open{transform:none}main{margin:0;padding:24px 16px}section{padding:20px 16px}#menu{display:block}}
+</style></head><body>
+<div id="topo"></div>
+<aside id="side"><div class="brand"><b>$</b> terminal aberto</div>
+<input id="q" type="search" placeholder="buscar comando…  ( / )" autocomplete="off">
+<nav id="nav"><a href="#s1" data-s="s1"><span class="ic">⌨️</span><span class="nm">1. O prompt e os atalhos do terminal</span></a><a href="#s2" data-s="s2"><span class="ic">🆘</span><span class="nm">2. Pedindo ajuda</span></a><a href="#s3" data-s="s3"><span class="ic">📁</span><span class="nm">3. Diretórios</span></a><a href="#s4" data-s="s4"><span class="ic">🌳</span><span class="nm">4. A árvore do Linux</span></a><a href="#s5" data-s="s5"><span class="ic">📄</span><span class="nm">5. Arquivos</span></a><a href="#s6" data-s="s6"><span class="ic">✏️</span><span class="nm">6. Editando arquivos</span></a><a href="#s7" data-s="s7"><span class="ic">🔎</span><span class="nm">7. Procurando arquivos e conteúdo</span></a><a href="#s8" data-s="s8"><span class="ic">🔀</span><span class="nm">8. Redirecionamento e pipe</span></a><a href="#s9" data-s="s9"><span class="ic">📦</span><span class="nm">9. Compactando e arquivando</span></a><a href="#s10" data-s="s10"><span class="ic">👥</span><span class="nm">10. Usuários e grupos</span></a><a href="#s11" data-s="s11"><span class="ic">🔐</span><span class="nm">11. Permissões</span></a><a href="#s12" data-s="s12"><span class="ic">🛡️</span><span class="nm">12. sudo e root</span></a><a href="#s13" data-s="s13"><span class="ic">⚙️</span><span class="nm">13. Processos</span></a><a href="#s14" data-s="s14"><span class="ic">🔁</span><span class="nm">14. Serviços com systemd</span></a><a href="#s15" data-s="s15"><span class="ic">📜</span><span class="nm">15. Logs</span></a><a href="#s16" data-s="s16"><span class="ic">💾</span><span class="nm">16. Disco, memória e sistema</span></a><a href="#s17" data-s="s17"><span class="ic">📥</span><span class="nm">17. Pacotes e atualizações</span></a><a href="#s18" data-s="s18"><span class="ic">🌐</span><span class="nm">18. Rede</span></a><a href="#s19" data-s="s19"><span class="ic">🔑</span><span class="nm">19. SSH e cópia de arquivos</span></a><a href="#s20" data-s="s20"><span class="ic">🧱</span><span class="nm">20. Firewall com ufw</span></a><a href="#s21" data-s="s21"><span class="ic">✅</span><span class="nm">21. Checklist diário do administrador</span></a><a href="#s22" data-s="s22"><span class="ic">☠️</span><span class="nm">22. Comandos perigosos</span></a></nav></aside>
+<main>
+<div class="hero">
+ <div class="kicker"><b>$</b> terminal aberto <span>· aula aberta</span></div>
+ <h1>Linux na prática<span class="cur"></span></h1>
+ <p class="sub">Guia de comandos para quem administra servidores. Diretórios, arquivos, permissões, usuários, serviços, rede e firewall, explicados em português.</p>
+ <div class="chips"><span class="c1">diretórios</span><span class="c1">arquivos</span><span class="c2">permissões</span><span class="c2">usuários</span><span class="c3">serviços</span><span class="c3">rede</span><span class="c4">firewall</span></div>
+ <div class="cards">
+  <a href="#s1" class="card"><small>aula 06</small><b>Diretórios e arquivos</b><span>seções 1 a 9</span></a>
+  <a href="#s10" class="card"><small>aula 07</small><b>Usuários e permissões</b><span>seções 10 a 12</span></a>
+  <a href="#s18" class="card"><small>aula 08</small><b>Rede e firewall</b><span>seções 18 a 20</span></a>
+  <a href="#s13" class="card"><small>extra</small><b>Processos, serviços e logs</b><span>13 a 17, 19, 21 e 22</span></a>
+ </div>
+ <blockquote class="warn"><p><strong>Pratique numa VM com snapshot.</strong> Alguns comandos apagam arquivos, mudam permissões ou fecham portas. Num laboratório, um erro se desfaz em um clique.</p></blockquote>
+</div>
+<p id="none" hidden>Nenhuma seção encontrada para essa busca.</p>
+<section id="s1"><header><span class="num">01</span><h2>⌨️ O prompt e os atalhos do terminal</h2><span class="tag t06">aula 06</span></header><div class="term"><div class="bar"><i></i><i></i><i></i><span>terminal</span><button class="copy">copiar</button></div><pre><code>jorge@srv-lab:~$
 │     │       │ └── $ usuário comum  ·  # administrador (root)
 │     │       └──── pasta atual (~ = sua pasta pessoal)
 │     └──────────── nome do computador
 └────────────────── usuário
-```
-
-| Atalho | O que faz |
-|---|---|
-| `Tab` | Completa nomes de comandos, pastas e arquivos |
-| `Tab Tab` | Mostra as opções possíveis |
-| `↑` / `↓` | Navega pelos comandos anteriores |
-| `Ctrl + C` | Interrompe o comando em execução |
-| `Ctrl + L` ou `clear` | Limpa a tela |
-| `Ctrl + A` / `Ctrl + E` | Vai para o início / fim da linha |
-| `Ctrl + U` | Apaga do cursor até o início da linha |
-| `Ctrl + R` | Busca no histórico de comandos |
-| `Ctrl + D` ou `exit` | Sai do terminal / da sessão SSH |
-| `!!` | Repete o último comando (ex.: `sudo !!`) |
-
-```bash
-history              # lista os comandos já digitados
+</code></pre></div>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Atalho</th>
+<th>O que faz</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Tab</code></td>
+<td>Completa nomes de comandos, pastas e arquivos</td>
+</tr>
+<tr>
+<td><code>Tab Tab</code></td>
+<td>Mostra as opções possíveis</td>
+</tr>
+<tr>
+<td><code>↑</code> / <code>↓</code></td>
+<td>Navega pelos comandos anteriores</td>
+</tr>
+<tr>
+<td><code>Ctrl + C</code></td>
+<td>Interrompe o comando em execução</td>
+</tr>
+<tr>
+<td><code>Ctrl + L</code> ou <code>clear</code></td>
+<td>Limpa a tela</td>
+</tr>
+<tr>
+<td><code>Ctrl + A</code> / <code>Ctrl + E</code></td>
+<td>Vai para o início / fim da linha</td>
+</tr>
+<tr>
+<td><code>Ctrl + U</code></td>
+<td>Apaga do cursor até o início da linha</td>
+</tr>
+<tr>
+<td><code>Ctrl + R</code></td>
+<td>Busca no histórico de comandos</td>
+</tr>
+<tr>
+<td><code>Ctrl + D</code> ou <code>exit</code></td>
+<td>Sai do terminal / da sessão SSH</td>
+</tr>
+<tr>
+<td><code>!!</code></td>
+<td>Repete o último comando (ex.: <code>sudo !!</code>)</td>
+</tr>
+</tbody></table></div>
+<div class="term"><div class="bar"><i></i><i></i><i></i><span>bash</span><button class="copy">copiar</button></div><pre><code>history              # lista os comandos já digitados
 history | grep apt   # procura no histórico
 !42                  # executa o comando de número 42 do histórico
-```
-
-<p align="right"><a href="#topo">⬆ voltar ao topo</a></p>
-
----
-
-<a id="s2"></a>
-
-## 🆘 2. Pedindo ajuda
-
-| Comando | O que faz |
-|---|---|
-| `comando --help` | Resumo das opções |
-| `man comando` | Manual completo (`q` sai, `/palavra` procura) |
-| `man -k palavra` | Procura manuais por assunto |
-| `whatis comando` | Descrição de uma linha |
-| `type comando` | Mostra se é comando interno, alias ou programa |
-| `which comando` | Mostra onde está o programa |
-
-```bash
-ls --help
+</code></pre></div>
+<a class="top" href="#topo">↑ topo</a></section><section id="s2"><header><span class="num">02</span><h2>🆘 Pedindo ajuda</h2><span class="tag t06">aula 06</span></header><div class="tw"><table>
+<thead>
+<tr>
+<th>Comando</th>
+<th>O que faz</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>comando --help</code></td>
+<td>Resumo das opções</td>
+</tr>
+<tr>
+<td><code>man comando</code></td>
+<td>Manual completo (<code>q</code> sai, <code>/palavra</code> procura)</td>
+</tr>
+<tr>
+<td><code>man -k palavra</code></td>
+<td>Procura manuais por assunto</td>
+</tr>
+<tr>
+<td><code>whatis comando</code></td>
+<td>Descrição de uma linha</td>
+</tr>
+<tr>
+<td><code>type comando</code></td>
+<td>Mostra se é comando interno, alias ou programa</td>
+</tr>
+<tr>
+<td><code>which comando</code></td>
+<td>Mostra onde está o programa</td>
+</tr>
+</tbody></table></div>
+<div class="term"><div class="bar"><i></i><i></i><i></i><span>bash</span><button class="copy">copiar</button></div><pre><code>ls --help
 man chmod
 man -k firewall
 which python3
-```
-
-<p align="right"><a href="#topo">⬆ voltar ao topo</a></p>
-
----
-
-<a id="s3"></a>
-
-## 📁 3. Diretórios: onde estou e para onde vou
-
-| Comando | O que faz |
-|---|---|
-| `pwd` | Mostra a pasta atual |
-| `ls` | Lista o conteúdo |
-| `ls -l` | Lista detalhada (permissões, dono, tamanho, data) |
-| `ls -a` | Mostra arquivos ocultos (começam com `.`) |
-| `ls -lah` | Detalhada, ocultos e tamanhos legíveis (K, M, G) |
-| `ls -lt` | Ordena por data, mais recentes primeiro |
-| `ls -lS` | Ordena por tamanho |
-| `ls -R` | Lista recursivamente (pastas dentro de pastas) |
-| `cd pasta` | Entra na pasta |
-| `cd ..` | Sobe um nível |
-| `cd ~` ou `cd` | Vai para a pasta pessoal |
-| `cd -` | Volta para a pasta anterior |
-| `cd /` | Vai para a raiz |
-| `mkdir pasta` | Cria uma pasta |
-| `mkdir -p a/b/c` | Cria o caminho inteiro de uma vez |
-| `rmdir pasta` | Apaga pasta **vazia** |
-| `tree` | Mostra a árvore de pastas (`sudo apt install tree`) |
-| `tree -L 2 /` | Árvore da raiz, só 2 níveis |
-
-### Caminho absoluto x relativo
-
-```bash
-cd /home/jorge/projetos   # absoluto: começa na raiz, funciona de qualquer lugar
+</code></pre></div>
+<a class="top" href="#topo">↑ topo</a></section><section id="s3"><header><span class="num">03</span><h2>📁 Diretórios: onde estou e para onde vou</h2><span class="tag t06">aula 06</span></header><div class="tw"><table>
+<thead>
+<tr>
+<th>Comando</th>
+<th>O que faz</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>pwd</code></td>
+<td>Mostra a pasta atual</td>
+</tr>
+<tr>
+<td><code>ls</code></td>
+<td>Lista o conteúdo</td>
+</tr>
+<tr>
+<td><code>ls -l</code></td>
+<td>Lista detalhada (permissões, dono, tamanho, data)</td>
+</tr>
+<tr>
+<td><code>ls -a</code></td>
+<td>Mostra arquivos ocultos (começam com <code>.</code>)</td>
+</tr>
+<tr>
+<td><code>ls -lah</code></td>
+<td>Detalhada, ocultos e tamanhos legíveis (K, M, G)</td>
+</tr>
+<tr>
+<td><code>ls -lt</code></td>
+<td>Ordena por data, mais recentes primeiro</td>
+</tr>
+<tr>
+<td><code>ls -lS</code></td>
+<td>Ordena por tamanho</td>
+</tr>
+<tr>
+<td><code>ls -R</code></td>
+<td>Lista recursivamente (pastas dentro de pastas)</td>
+</tr>
+<tr>
+<td><code>cd pasta</code></td>
+<td>Entra na pasta</td>
+</tr>
+<tr>
+<td><code>cd ..</code></td>
+<td>Sobe um nível</td>
+</tr>
+<tr>
+<td><code>cd ~</code> ou <code>cd</code></td>
+<td>Vai para a pasta pessoal</td>
+</tr>
+<tr>
+<td><code>cd -</code></td>
+<td>Volta para a pasta anterior</td>
+</tr>
+<tr>
+<td><code>cd /</code></td>
+<td>Vai para a raiz</td>
+</tr>
+<tr>
+<td><code>mkdir pasta</code></td>
+<td>Cria uma pasta</td>
+</tr>
+<tr>
+<td><code>mkdir -p a/b/c</code></td>
+<td>Cria o caminho inteiro de uma vez</td>
+</tr>
+<tr>
+<td><code>rmdir pasta</code></td>
+<td>Apaga pasta <strong>vazia</strong></td>
+</tr>
+<tr>
+<td><code>tree</code></td>
+<td>Mostra a árvore de pastas (<code>sudo apt install tree</code>)</td>
+</tr>
+<tr>
+<td><code>tree -L 2 /</code></td>
+<td>Árvore da raiz, só 2 níveis</td>
+</tr>
+</tbody></table></div>
+<h3>Caminho absoluto x relativo</h3>
+<div class="term"><div class="bar"><i></i><i></i><i></i><span>bash</span><button class="copy">copiar</button></div><pre><code>cd /home/jorge/projetos   # absoluto: começa na raiz, funciona de qualquer lugar
 cd projetos               # relativo: parte da pasta atual
 cd ../outra-pasta         # sobe um nível e entra em outra-pasta
-cd ./script.sh            # ./ = "nesta pasta"
-```
-
-| Símbolo | Significa |
-|---|---|
-| `/` | Raiz do sistema |
-| `~` | Pasta pessoal do usuário |
-| `.` | Pasta atual |
-| `..` | Pasta de cima |
-| `-` | Pasta anterior (com `cd`) |
-
-<p align="right"><a href="#topo">⬆ voltar ao topo</a></p>
-
----
-
-<a id="s4"></a>
-
-## 🌳 4. A árvore do Linux
-
-```
-/
+cd ./script.sh            # ./ = &quot;nesta pasta&quot;
+</code></pre></div>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Símbolo</th>
+<th>Significa</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>/</code></td>
+<td>Raiz do sistema</td>
+</tr>
+<tr>
+<td><code>~</code></td>
+<td>Pasta pessoal do usuário</td>
+</tr>
+<tr>
+<td><code>.</code></td>
+<td>Pasta atual</td>
+</tr>
+<tr>
+<td><code>..</code></td>
+<td>Pasta de cima</td>
+</tr>
+<tr>
+<td><code>-</code></td>
+<td>Pasta anterior (com <code>cd</code>)</td>
+</tr>
+</tbody></table></div>
+<a class="top" href="#topo">↑ topo</a></section><section id="s4"><header><span class="num">04</span><h2>🌳 A árvore do Linux</h2><span class="tag t06">aula 06</span></header><div class="term"><div class="bar"><i></i><i></i><i></i><span>terminal</span><button class="copy">copiar</button></div><pre><code>/
 ├── bin, sbin   → programas essenciais (hoje apontam para /usr)
 ├── boot        → kernel e arquivos de inicialização
 ├── dev         → dispositivos: discos, USB, terminais
@@ -178,211 +293,361 @@ cd ./script.sh            # ./ = "nesta pasta"
 └── var         → dados que mudam: logs, filas, cache, sites
     ├── log     → registros do sistema
     └── www     → sites (padrão do nginx/apache)
-```
-
-Arquivos que vale conhecer:
-
-| Arquivo | O que guarda |
-|---|---|
-| `/etc/passwd` | Lista de usuários |
-| `/etc/group` | Lista de grupos |
-| `/etc/shadow` | Senhas (criptografadas; só root lê) |
-| `/etc/hostname` | Nome do servidor |
-| `/etc/hosts` | Tabela local de nomes → IP |
-| `/etc/ssh/sshd_config` | Configuração do servidor SSH |
-| `/etc/netplan/` | Configuração de rede (Ubuntu) |
-| `/etc/os-release` | Versão da distribuição |
-| `/var/log/auth.log` | Logins, sudo e tentativas de acesso |
-| `/var/log/syslog` | Log geral do sistema |
-| `/var/log/ufw.log` | Bloqueios do firewall |
-
-<p align="right"><a href="#topo">⬆ voltar ao topo</a></p>
-
----
-
-<a id="s5"></a>
-
-## 📄 5. Arquivos: criar, ler, copiar, mover, apagar
-
-### Criar
-
-```bash
-touch notas.txt                       # cria arquivo vazio (ou atualiza a data)
-echo "primeira linha" > notas.txt     # cria/sobrescreve com o texto
-echo "segunda linha" >> notas.txt     # acrescenta no fim
-cat > lista.txt                       # digita o conteúdo; Ctrl+D para salvar
-```
-
-### Ler
-
-| Comando | O que faz |
-|---|---|
-| `cat arquivo` | Mostra o conteúdo inteiro |
-| `cat -n arquivo` | Mostra com número das linhas |
-| `less arquivo` | Lê página por página (`q` sai, `/` procura, `G` vai ao fim) |
-| `head arquivo` | 10 primeiras linhas |
-| `head -n 20 arquivo` | 20 primeiras linhas |
-| `tail arquivo` | 10 últimas linhas |
-| `tail -n 50 arquivo` | 50 últimas linhas |
-| `tail -f arquivo` | Acompanha ao vivo (Ctrl+C sai) |
-| `wc -l arquivo` | Conta linhas |
-| `wc -w arquivo` | Conta palavras |
-| `file arquivo` | Diz o tipo do arquivo |
-| `stat arquivo` | Detalhes: tamanho, datas, permissões, dono |
-| `diff a.txt b.txt` | Mostra diferenças entre dois arquivos |
-
-### Copiar, mover, renomear
-
-| Comando | O que faz |
-|---|---|
-| `cp origem destino` | Copia arquivo |
-| `cp -r pasta destino` | Copia pasta com tudo dentro |
-| `cp -i origem destino` | Pergunta antes de sobrescrever |
-| `cp -p origem destino` | Mantém permissões e datas |
-| `mv origem destino` | Move arquivo ou pasta |
-| `mv antigo.txt novo.txt` | Renomeia |
-| `mv -i origem destino` | Pergunta antes de sobrescrever |
-
-### Apagar
-
-| Comando | O que faz |
-|---|---|
-| `rm arquivo` | Apaga arquivo (**não tem lixeira**) |
-| `rm -i arquivo` | Pergunta antes de apagar |
-| `rm -r pasta` | Apaga pasta e tudo dentro |
-| `rm -ri pasta` | Apaga pasta perguntando item por item |
-
-### Links
-
-```bash
-ln -s /var/log/syslog ~/syslog-atalho   # cria atalho (link simbólico)
+</code></pre></div>
+<p>Arquivos que vale conhecer:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Arquivo</th>
+<th>O que guarda</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>/etc/passwd</code></td>
+<td>Lista de usuários</td>
+</tr>
+<tr>
+<td><code>/etc/group</code></td>
+<td>Lista de grupos</td>
+</tr>
+<tr>
+<td><code>/etc/shadow</code></td>
+<td>Senhas (criptografadas; só root lê)</td>
+</tr>
+<tr>
+<td><code>/etc/hostname</code></td>
+<td>Nome do servidor</td>
+</tr>
+<tr>
+<td><code>/etc/hosts</code></td>
+<td>Tabela local de nomes → IP</td>
+</tr>
+<tr>
+<td><code>/etc/ssh/sshd_config</code></td>
+<td>Configuração do servidor SSH</td>
+</tr>
+<tr>
+<td><code>/etc/netplan/</code></td>
+<td>Configuração de rede (Ubuntu)</td>
+</tr>
+<tr>
+<td><code>/etc/os-release</code></td>
+<td>Versão da distribuição</td>
+</tr>
+<tr>
+<td><code>/var/log/auth.log</code></td>
+<td>Logins, sudo e tentativas de acesso</td>
+</tr>
+<tr>
+<td><code>/var/log/syslog</code></td>
+<td>Log geral do sistema</td>
+</tr>
+<tr>
+<td><code>/var/log/ufw.log</code></td>
+<td>Bloqueios do firewall</td>
+</tr>
+</tbody></table></div>
+<a class="top" href="#topo">↑ topo</a></section><section id="s5"><header><span class="num">05</span><h2>📄 Arquivos: criar, ler, copiar, mover, apagar</h2><span class="tag t06">aula 06</span></header><h3>Criar</h3>
+<div class="term"><div class="bar"><i></i><i></i><i></i><span>bash</span><button class="copy">copiar</button></div><pre><code>touch notas.txt                       # cria arquivo vazio (ou atualiza a data)
+echo &quot;primeira linha&quot; &gt; notas.txt     # cria/sobrescreve com o texto
+echo &quot;segunda linha&quot; &gt;&gt; notas.txt     # acrescenta no fim
+cat &gt; lista.txt                       # digita o conteúdo; Ctrl+D para salvar
+</code></pre></div>
+<h3>Ler</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Comando</th>
+<th>O que faz</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>cat arquivo</code></td>
+<td>Mostra o conteúdo inteiro</td>
+</tr>
+<tr>
+<td><code>cat -n arquivo</code></td>
+<td>Mostra com número das linhas</td>
+</tr>
+<tr>
+<td><code>less arquivo</code></td>
+<td>Lê página por página (<code>q</code> sai, <code>/</code> procura, <code>G</code> vai ao fim)</td>
+</tr>
+<tr>
+<td><code>head arquivo</code></td>
+<td>10 primeiras linhas</td>
+</tr>
+<tr>
+<td><code>head -n 20 arquivo</code></td>
+<td>20 primeiras linhas</td>
+</tr>
+<tr>
+<td><code>tail arquivo</code></td>
+<td>10 últimas linhas</td>
+</tr>
+<tr>
+<td><code>tail -n 50 arquivo</code></td>
+<td>50 últimas linhas</td>
+</tr>
+<tr>
+<td><code>tail -f arquivo</code></td>
+<td>Acompanha ao vivo (Ctrl+C sai)</td>
+</tr>
+<tr>
+<td><code>wc -l arquivo</code></td>
+<td>Conta linhas</td>
+</tr>
+<tr>
+<td><code>wc -w arquivo</code></td>
+<td>Conta palavras</td>
+</tr>
+<tr>
+<td><code>file arquivo</code></td>
+<td>Diz o tipo do arquivo</td>
+</tr>
+<tr>
+<td><code>stat arquivo</code></td>
+<td>Detalhes: tamanho, datas, permissões, dono</td>
+</tr>
+<tr>
+<td><code>diff a.txt b.txt</code></td>
+<td>Mostra diferenças entre dois arquivos</td>
+</tr>
+</tbody></table></div>
+<h3>Copiar, mover, renomear</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Comando</th>
+<th>O que faz</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>cp origem destino</code></td>
+<td>Copia arquivo</td>
+</tr>
+<tr>
+<td><code>cp -r pasta destino</code></td>
+<td>Copia pasta com tudo dentro</td>
+</tr>
+<tr>
+<td><code>cp -i origem destino</code></td>
+<td>Pergunta antes de sobrescrever</td>
+</tr>
+<tr>
+<td><code>cp -p origem destino</code></td>
+<td>Mantém permissões e datas</td>
+</tr>
+<tr>
+<td><code>mv origem destino</code></td>
+<td>Move arquivo ou pasta</td>
+</tr>
+<tr>
+<td><code>mv antigo.txt novo.txt</code></td>
+<td>Renomeia</td>
+</tr>
+<tr>
+<td><code>mv -i origem destino</code></td>
+<td>Pergunta antes de sobrescrever</td>
+</tr>
+</tbody></table></div>
+<h3>Apagar</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Comando</th>
+<th>O que faz</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>rm arquivo</code></td>
+<td>Apaga arquivo (<strong>não tem lixeira</strong>)</td>
+</tr>
+<tr>
+<td><code>rm -i arquivo</code></td>
+<td>Pergunta antes de apagar</td>
+</tr>
+<tr>
+<td><code>rm -r pasta</code></td>
+<td>Apaga pasta e tudo dentro</td>
+</tr>
+<tr>
+<td><code>rm -ri pasta</code></td>
+<td>Apaga pasta perguntando item por item</td>
+</tr>
+</tbody></table></div>
+<h3>Links</h3>
+<div class="term"><div class="bar"><i></i><i></i><i></i><span>bash</span><button class="copy">copiar</button></div><pre><code>ln -s /var/log/syslog ~/syslog-atalho   # cria atalho (link simbólico)
 ls -l ~/syslog-atalho                   # mostra para onde aponta
-```
-
-<p align="right"><a href="#topo">⬆ voltar ao topo</a></p>
-
----
-
-<a id="s6"></a>
-
-## ✏️ 6. Editando arquivos
-
-### nano (recomendado para começar)
-
-```bash
-nano arquivo.txt
+</code></pre></div>
+<a class="top" href="#topo">↑ topo</a></section><section id="s6"><header><span class="num">06</span><h2>✏️ Editando arquivos</h2><span class="tag t06">aula 06</span></header><h3>nano (recomendado para começar)</h3>
+<div class="term"><div class="bar"><i></i><i></i><i></i><span>bash</span><button class="copy">copiar</button></div><pre><code>nano arquivo.txt
 sudo nano /etc/hosts      # arquivos do sistema precisam de sudo
-```
-
-| Atalho no nano | O que faz |
-|---|---|
-| `Ctrl + O` | Salva |
-| `Ctrl + X` | Sai |
-| `Ctrl + W` | Procura |
-| `Ctrl + K` | Recorta a linha |
-| `Ctrl + U` | Cola |
-| `Alt + U` | Desfaz |
-| `Ctrl + _` | Vai para a linha número... |
-
-### vim (o básico para não ficar preso)
-
-| Tecla | O que faz |
-|---|---|
-| `i` | Entra no modo de edição |
-| `Esc` | Volta ao modo de comando |
-| `:w` | Salva |
-| `:q` | Sai |
-| `:wq` | Salva e sai |
-| `:q!` | Sai sem salvar |
-| `/palavra` | Procura |
-
-<p align="right"><a href="#topo">⬆ voltar ao topo</a></p>
-
----
-
-<a id="s7"></a>
-
-## 🔎 7. Procurando arquivos e conteúdo
-
-### find: procura arquivos pelo nome, tipo, tamanho, data
-
-```bash
-find ~ -name "*.txt"                  # .txt na pasta pessoal
-find / -name "sshd_config" 2>/dev/null # no sistema inteiro, sem mensagens de erro
-find . -iname "relatorio*"            # ignora maiúsculas/minúsculas
+</code></pre></div>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Atalho no nano</th>
+<th>O que faz</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Ctrl + O</code></td>
+<td>Salva</td>
+</tr>
+<tr>
+<td><code>Ctrl + X</code></td>
+<td>Sai</td>
+</tr>
+<tr>
+<td><code>Ctrl + W</code></td>
+<td>Procura</td>
+</tr>
+<tr>
+<td><code>Ctrl + K</code></td>
+<td>Recorta a linha</td>
+</tr>
+<tr>
+<td><code>Ctrl + U</code></td>
+<td>Cola</td>
+</tr>
+<tr>
+<td><code>Alt + U</code></td>
+<td>Desfaz</td>
+</tr>
+<tr>
+<td><code>Ctrl + _</code></td>
+<td>Vai para a linha número...</td>
+</tr>
+</tbody></table></div>
+<h3>vim (o básico para não ficar preso)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Tecla</th>
+<th>O que faz</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>i</code></td>
+<td>Entra no modo de edição</td>
+</tr>
+<tr>
+<td><code>Esc</code></td>
+<td>Volta ao modo de comando</td>
+</tr>
+<tr>
+<td><code>:w</code></td>
+<td>Salva</td>
+</tr>
+<tr>
+<td><code>:q</code></td>
+<td>Sai</td>
+</tr>
+<tr>
+<td><code>:wq</code></td>
+<td>Salva e sai</td>
+</tr>
+<tr>
+<td><code>:q!</code></td>
+<td>Sai sem salvar</td>
+</tr>
+<tr>
+<td><code>/palavra</code></td>
+<td>Procura</td>
+</tr>
+</tbody></table></div>
+<a class="top" href="#topo">↑ topo</a></section><section id="s7"><header><span class="num">07</span><h2>🔎 Procurando arquivos e conteúdo</h2><span class="tag t06">aula 06</span></header><h3>find: procura arquivos pelo nome, tipo, tamanho, data</h3>
+<div class="term"><div class="bar"><i></i><i></i><i></i><span>bash</span><button class="copy">copiar</button></div><pre><code>find ~ -name &quot;*.txt&quot;                  # .txt na pasta pessoal
+find / -name &quot;sshd_config&quot; 2&gt;/dev/null # no sistema inteiro, sem mensagens de erro
+find . -iname &quot;relatorio*&quot;            # ignora maiúsculas/minúsculas
 find /var/log -type f -size +10M      # arquivos com mais de 10 MB
-find ~ -type d -name "projetos"       # só pastas
+find ~ -type d -name &quot;projetos&quot;       # só pastas
 find /tmp -mtime +7                   # modificados há mais de 7 dias
-find ~ -name "*.log" -delete          # encontra e apaga (cuidado!)
-```
-
-### grep: procura texto dentro dos arquivos
-
-```bash
-grep "Port" /etc/ssh/sshd_config      # linhas que contêm "Port"
-grep -i "port" arquivo                # ignora maiúsculas
-grep -n "erro" arquivo                # mostra o número da linha
-grep -v "^#" arquivo                  # linhas que NÃO começam com # (tira comentários)
-grep -r "srv-lab" /etc 2>/dev/null    # procura em todas as subpastas
-grep -c "Failed" /var/log/auth.log    # conta as ocorrências
-grep -E "erro|falha" arquivo          # uma palavra OU outra
-```
-
-### Outros
-
-```bash
-locate arquivo        # busca rápida no índice (sudo apt install plocate)
+find ~ -name &quot;*.log&quot; -delete          # encontra e apaga (cuidado!)
+</code></pre></div>
+<h3>grep: procura texto dentro dos arquivos</h3>
+<div class="term"><div class="bar"><i></i><i></i><i></i><span>bash</span><button class="copy">copiar</button></div><pre><code>grep &quot;Port&quot; /etc/ssh/sshd_config      # linhas que contêm &quot;Port&quot;
+grep -i &quot;port&quot; arquivo                # ignora maiúsculas
+grep -n &quot;erro&quot; arquivo                # mostra o número da linha
+grep -v &quot;^#&quot; arquivo                  # linhas que NÃO começam com # (tira comentários)
+grep -r &quot;srv-lab&quot; /etc 2&gt;/dev/null    # procura em todas as subpastas
+grep -c &quot;Failed&quot; /var/log/auth.log    # conta as ocorrências
+grep -E &quot;erro|falha&quot; arquivo          # uma palavra OU outra
+</code></pre></div>
+<h3>Outros</h3>
+<div class="term"><div class="bar"><i></i><i></i><i></i><span>bash</span><button class="copy">copiar</button></div><pre><code>locate arquivo        # busca rápida no índice (sudo apt install plocate)
 which nginx           # onde está um programa
 whereis ssh           # programa, configuração e manual
-```
-
-<p align="right"><a href="#topo">⬆ voltar ao topo</a></p>
-
----
-
-<a id="s8"></a>
-
-## 🔀 8. Redirecionamento e pipe
-
-| Símbolo | O que faz | Exemplo |
-|---|---|---|
-| `>` | Envia a saída para um arquivo, **apagando** o conteúdo | `ls > lista.txt` |
-| `>>` | Envia a saída **acrescentando** no fim | `date >> log.txt` |
-| `<` | Usa um arquivo como entrada | `wc -l < lista.txt` |
-| `2>` | Envia só os erros | `find / -name x 2> erros.txt` |
-| `2>/dev/null` | Descarta os erros | `find / -name x 2>/dev/null` |
-| `&>` | Envia saída e erros juntos | `comando &> tudo.txt` |
-| `\|` | Pipe: a saída de um vira entrada do próximo | `ls /etc \| wc -l` |
-| `&&` | Roda o segundo só se o primeiro der certo | `apt update && apt upgrade` |
-| `;` | Roda um depois do outro, sempre | `cd /tmp; ls` |
-
-Exemplos com pipe:
-
-```bash
-ls /etc | wc -l                                      # quantos itens há em /etc
-sudo grep "Failed password" /var/log/auth.log | wc -l # tentativas de senha errada
+</code></pre></div>
+<a class="top" href="#topo">↑ topo</a></section><section id="s8"><header><span class="num">08</span><h2>🔀 Redirecionamento e pipe</h2><span class="tag t06">aula 06</span></header><div class="tw"><table>
+<thead>
+<tr>
+<th>Símbolo</th>
+<th>O que faz</th>
+<th>Exemplo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>&gt;</code></td>
+<td>Envia a saída para um arquivo, <strong>apagando</strong> o conteúdo</td>
+<td><code>ls &gt; lista.txt</code></td>
+</tr>
+<tr>
+<td><code>&gt;&gt;</code></td>
+<td>Envia a saída <strong>acrescentando</strong> no fim</td>
+<td><code>date &gt;&gt; log.txt</code></td>
+</tr>
+<tr>
+<td><code>&lt;</code></td>
+<td>Usa um arquivo como entrada</td>
+<td><code>wc -l &lt; lista.txt</code></td>
+</tr>
+<tr>
+<td><code>2&gt;</code></td>
+<td>Envia só os erros</td>
+<td><code>find / -name x 2&gt; erros.txt</code></td>
+</tr>
+<tr>
+<td><code>2&gt;/dev/null</code></td>
+<td>Descarta os erros</td>
+<td><code>find / -name x 2&gt;/dev/null</code></td>
+</tr>
+<tr>
+<td><code>&amp;&gt;</code></td>
+<td>Envia saída e erros juntos</td>
+<td><code>comando &amp;&gt; tudo.txt</code></td>
+</tr>
+<tr>
+<td><code>|</code></td>
+<td>Pipe: a saída de um vira entrada do próximo</td>
+<td><code>ls /etc | wc -l</code></td>
+</tr>
+<tr>
+<td><code>&amp;&amp;</code></td>
+<td>Roda o segundo só se o primeiro der certo</td>
+<td><code>apt update &amp;&amp; apt upgrade</code></td>
+</tr>
+<tr>
+<td><code>;</code></td>
+<td>Roda um depois do outro, sempre</td>
+<td><code>cd /tmp; ls</code></td>
+</tr>
+</tbody></table></div>
+<p>Exemplos com pipe:</p>
+<div class="term"><div class="bar"><i></i><i></i><i></i><span>bash</span><button class="copy">copiar</button></div><pre><code>ls /etc | wc -l                                      # quantos itens há em /etc
+sudo grep &quot;Failed password&quot; /var/log/auth.log | wc -l # tentativas de senha errada
 ps aux | grep ssh                                    # processos do ssh
 cat /etc/passwd | cut -d: -f1                        # só os nomes de usuário
 cat /etc/passwd | cut -d: -f1 | sort                 # em ordem alfabética
 history | tail -n 20                                 # últimos 20 comandos
-du -sh /var/* 2>/dev/null | sort -h                  # pastas de /var por tamanho
-sudo grep "Failed password" /var/log/auth.log | awk '{print $(NF-3)}' | sort | uniq -c | sort -nr
+du -sh /var/* 2&gt;/dev/null | sort -h                  # pastas de /var por tamanho
+sudo grep &quot;Failed password&quot; /var/log/auth.log | awk &#39;{print $(NF-3)}&#39; | sort | uniq -c | sort -nr
                                                      # IPs que mais erraram a senha
-echo "texto" | tee arquivo.txt                       # mostra na tela E grava no arquivo
-```
-
-Comandos úteis para encadear: `sort`, `uniq`, `cut`, `awk`, `sed`, `tr`, `head`, `tail`, `wc`, `tee`, `xargs`.
-
-<p align="right"><a href="#topo">⬆ voltar ao topo</a></p>
-
----
-
-<a id="s9"></a>
-
-## 📦 9. Compactando e arquivando
-
-```bash
-tar -czvf backup.tar.gz pasta/        # cria arquivo compactado
+echo &quot;texto&quot; | tee arquivo.txt                       # mostra na tela E grava no arquivo
+</code></pre></div>
+<p>Comandos úteis para encadear: <code>sort</code>, <code>uniq</code>, <code>cut</code>, <code>awk</code>, <code>sed</code>, <code>tr</code>, <code>head</code>, <code>tail</code>, <code>wc</code>, <code>tee</code>, <code>xargs</code>.</p>
+<a class="top" href="#topo">↑ topo</a></section><section id="s9"><header><span class="num">09</span><h2>📦 Compactando e arquivando</h2><span class="tag t06">aula 06</span></header><div class="term"><div class="bar"><i></i><i></i><i></i><span>bash</span><button class="copy">copiar</button></div><pre><code>tar -czvf backup.tar.gz pasta/        # cria arquivo compactado
 tar -tzvf backup.tar.gz               # lista o conteúdo sem extrair
 tar -xzvf backup.tar.gz               # extrai na pasta atual
 tar -xzvf backup.tar.gz -C /tmp       # extrai em outra pasta
@@ -390,59 +655,113 @@ zip -r site.zip site/                 # cria .zip (sudo apt install zip)
 unzip site.zip                        # extrai .zip
 gzip arquivo.log                      # compacta um arquivo
 gunzip arquivo.log.gz                 # descompacta
-```
-
-Opções do `tar`: `c` criar · `x` extrair · `t` listar · `z` gzip · `v` mostrar progresso · `f` nome do arquivo.
-
-<p align="right"><a href="#topo">⬆ voltar ao topo</a></p>
-
----
-
-<a id="s10"></a>
-
-## 👥 10. Usuários e grupos
-
-| Comando | O que faz |
-|---|---|
-| `whoami` | Mostra o usuário atual |
-| `id` | UID, grupo principal e grupos |
-| `id usuario` | Mesmo, para outro usuário |
-| `groups` | Grupos do usuário atual |
-| `who` | Quem está logado agora |
-| `w` | Quem está logado e o que está fazendo |
-| `last` | Histórico de logins |
-| `lastlog` | Último login de cada usuário |
-| `sudo adduser maria` | Cria usuário (interativo, cria /home/maria) |
-| `sudo deluser maria` | Remove usuário |
-| `sudo deluser --remove-home maria` | Remove usuário e a pasta pessoal |
-| `sudo passwd maria` | Define/troca a senha de outro usuário |
-| `passwd` | Troca a sua própria senha |
-| `sudo usermod -aG grupo maria` | Adiciona maria a um grupo (**o `-a` é essencial**) |
-| `sudo usermod -aG sudo maria` | Dá poder de administrador para maria |
-| `sudo gpasswd -d maria grupo` | Remove maria de um grupo |
-| `sudo addgroup equipe` | Cria grupo |
-| `sudo delgroup equipe` | Remove grupo |
-| `sudo passwd -l maria` | Bloqueia a conta |
-| `sudo passwd -u maria` | Desbloqueia a conta |
-| `sudo chage -l maria` | Mostra validade da senha |
-| `su - maria` | Entra como maria |
-| `sudo -u maria comando` | Executa um comando como maria |
-
-> [!NOTE]
-> Depois de adicionar alguém a um grupo, a mudança vale no **próximo login** dessa pessoa.
-
-<p align="right"><a href="#topo">⬆ voltar ao topo</a></p>
-
----
-
-<a id="s11"></a>
-
-## 🔐 11. Permissões
-
-### Lendo o `ls -l`
-
-```
--rwxr-xr--  1  jorge  equipe  1234  dez  3 19:00  script.sh
+</code></pre></div>
+<p>Opções do <code>tar</code>: <code>c</code> criar · <code>x</code> extrair · <code>t</code> listar · <code>z</code> gzip · <code>v</code> mostrar progresso · <code>f</code> nome do arquivo.</p>
+<a class="top" href="#topo">↑ topo</a></section><section id="s10"><header><span class="num">10</span><h2>👥 Usuários e grupos</h2><span class="tag t07">aula 07</span></header><div class="tw"><table>
+<thead>
+<tr>
+<th>Comando</th>
+<th>O que faz</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>whoami</code></td>
+<td>Mostra o usuário atual</td>
+</tr>
+<tr>
+<td><code>id</code></td>
+<td>UID, grupo principal e grupos</td>
+</tr>
+<tr>
+<td><code>id usuario</code></td>
+<td>Mesmo, para outro usuário</td>
+</tr>
+<tr>
+<td><code>groups</code></td>
+<td>Grupos do usuário atual</td>
+</tr>
+<tr>
+<td><code>who</code></td>
+<td>Quem está logado agora</td>
+</tr>
+<tr>
+<td><code>w</code></td>
+<td>Quem está logado e o que está fazendo</td>
+</tr>
+<tr>
+<td><code>last</code></td>
+<td>Histórico de logins</td>
+</tr>
+<tr>
+<td><code>lastlog</code></td>
+<td>Último login de cada usuário</td>
+</tr>
+<tr>
+<td><code>sudo adduser maria</code></td>
+<td>Cria usuário (interativo, cria /home/maria)</td>
+</tr>
+<tr>
+<td><code>sudo deluser maria</code></td>
+<td>Remove usuário</td>
+</tr>
+<tr>
+<td><code>sudo deluser --remove-home maria</code></td>
+<td>Remove usuário e a pasta pessoal</td>
+</tr>
+<tr>
+<td><code>sudo passwd maria</code></td>
+<td>Define/troca a senha de outro usuário</td>
+</tr>
+<tr>
+<td><code>passwd</code></td>
+<td>Troca a sua própria senha</td>
+</tr>
+<tr>
+<td><code>sudo usermod -aG grupo maria</code></td>
+<td>Adiciona maria a um grupo (<strong>o <code>-a</code> é essencial</strong>)</td>
+</tr>
+<tr>
+<td><code>sudo usermod -aG sudo maria</code></td>
+<td>Dá poder de administrador para maria</td>
+</tr>
+<tr>
+<td><code>sudo gpasswd -d maria grupo</code></td>
+<td>Remove maria de um grupo</td>
+</tr>
+<tr>
+<td><code>sudo addgroup equipe</code></td>
+<td>Cria grupo</td>
+</tr>
+<tr>
+<td><code>sudo delgroup equipe</code></td>
+<td>Remove grupo</td>
+</tr>
+<tr>
+<td><code>sudo passwd -l maria</code></td>
+<td>Bloqueia a conta</td>
+</tr>
+<tr>
+<td><code>sudo passwd -u maria</code></td>
+<td>Desbloqueia a conta</td>
+</tr>
+<tr>
+<td><code>sudo chage -l maria</code></td>
+<td>Mostra validade da senha</td>
+</tr>
+<tr>
+<td><code>su - maria</code></td>
+<td>Entra como maria</td>
+</tr>
+<tr>
+<td><code>sudo -u maria comando</code></td>
+<td>Executa um comando como maria</td>
+</tr>
+</tbody></table></div>
+<blockquote class="note">
+<p>Depois de adicionar alguém a um grupo, a mudança vale no <strong>próximo login</strong> dessa pessoa.</p>
+</blockquote>
+<a class="top" href="#topo">↑ topo</a></section><section id="s11"><header><span class="num">11</span><h2>🔐 Permissões</h2><span class="tag t07">aula 07</span></header><h3>Lendo o <code>ls -l</code></h3>
+<div class="term"><div class="bar"><i></i><i></i><i></i><span>terminal</span><button class="copy">copiar</button></div><pre><code>-rwxr-xr--  1  jorge  equipe  1234  dez  3 19:00  script.sh
 │└┬┘└┬┘└┬┘     └─┬─┘  └──┬─┘
 │ │  │  │        │       └── grupo dono
 │ │  │  │        └────────── usuário dono
@@ -450,241 +769,467 @@ Opções do `tar`: `c` criar · `x` extrair · `t` listar · `z` gzip · `v` mos
 │ │  └──── grupo:   r-x  (ler e executar)
 │ └─────── dono:    rwx  (ler, escrever e executar)
 └───────── tipo: - arquivo · d pasta · l link
-```
-
-| Letra | Em arquivo | Em pasta | Valor |
-|---|---|---|---|
-| `r` | Ler o conteúdo | Listar o que tem dentro | 4 |
-| `w` | Alterar o conteúdo | Criar e apagar arquivos dentro | 2 |
-| `x` | Executar como programa | Entrar na pasta (`cd`) | 1 |
-
-### chmod com letras
-
-```bash
-chmod +x script.sh        # executável para todos
+</code></pre></div>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Letra</th>
+<th>Em arquivo</th>
+<th>Em pasta</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>r</code></td>
+<td>Ler o conteúdo</td>
+<td>Listar o que tem dentro</td>
+<td>4</td>
+</tr>
+<tr>
+<td><code>w</code></td>
+<td>Alterar o conteúdo</td>
+<td>Criar e apagar arquivos dentro</td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>x</code></td>
+<td>Executar como programa</td>
+<td>Entrar na pasta (<code>cd</code>)</td>
+<td>1</td>
+</tr>
+</tbody></table></div>
+<h3>chmod com letras</h3>
+<div class="term"><div class="bar"><i></i><i></i><i></i><span>bash</span><button class="copy">copiar</button></div><pre><code>chmod +x script.sh        # executável para todos
 chmod u+x script.sh       # executável só para o dono
 chmod g-w arquivo         # tira escrita do grupo
 chmod o-r arquivo         # tira leitura dos outros
 chmod o= arquivo          # tira tudo dos outros
 chmod u=rw,g=r,o= arq     # define exatamente
 chmod -R g+w pasta/       # aplica em tudo dentro da pasta
-```
-
-`u` dono · `g` grupo · `o` outros · `a` todos · `+` adiciona · `-` retira · `=` define
-
-### chmod com números
-
-Some os valores: **r = 4, w = 2, x = 1**.
-
-| Número | Letras | Uso típico |
-|---|---|---|
-| `755` | `rwxr-xr-x` | Scripts e pastas públicas |
-| `750` | `rwxr-x---` | Pasta de uma equipe |
-| `700` | `rwx------` | Pasta privada (ex.: `~/.ssh`) |
-| `644` | `rw-r--r--` | Arquivos comuns, páginas de site |
-| `640` | `rw-r-----` | Configurações lidas por um grupo |
-| `600` | `rw-------` | Segredos: senhas, chaves, `.env` |
-| `777` | `rwxrwxrwx` | **Nunca.** Equivale a tirar a porta da sala |
-
-```bash
-chmod 755 script.sh
+</code></pre></div>
+<p><code>u</code> dono · <code>g</code> grupo · <code>o</code> outros · <code>a</code> todos · <code>+</code> adiciona · <code>-</code> retira · <code>=</code> define</p>
+<h3>chmod com números</h3>
+<p>Some os valores: <strong>r = 4, w = 2, x = 1</strong>.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Número</th>
+<th>Letras</th>
+<th>Uso típico</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>755</code></td>
+<td><code>rwxr-xr-x</code></td>
+<td>Scripts e pastas públicas</td>
+</tr>
+<tr>
+<td><code>750</code></td>
+<td><code>rwxr-x---</code></td>
+<td>Pasta de uma equipe</td>
+</tr>
+<tr>
+<td><code>700</code></td>
+<td><code>rwx------</code></td>
+<td>Pasta privada (ex.: <code>~/.ssh</code>)</td>
+</tr>
+<tr>
+<td><code>644</code></td>
+<td><code>rw-r--r--</code></td>
+<td>Arquivos comuns, páginas de site</td>
+</tr>
+<tr>
+<td><code>640</code></td>
+<td><code>rw-r-----</code></td>
+<td>Configurações lidas por um grupo</td>
+</tr>
+<tr>
+<td><code>600</code></td>
+<td><code>rw-------</code></td>
+<td>Segredos: senhas, chaves, <code>.env</code></td>
+</tr>
+<tr>
+<td><code>777</code></td>
+<td><code>rwxrwxrwx</code></td>
+<td><strong>Nunca.</strong> Equivale a tirar a porta da sala</td>
+</tr>
+</tbody></table></div>
+<div class="term"><div class="bar"><i></i><i></i><i></i><span>bash</span><button class="copy">copiar</button></div><pre><code>chmod 755 script.sh
 chmod 600 .env
 chmod 700 ~/.ssh
 chmod 600 ~/.ssh/authorized_keys
-```
-
-### Dono e grupo
-
-```bash
-sudo chown maria arquivo              # muda o dono
+</code></pre></div>
+<h3>Dono e grupo</h3>
+<div class="term"><div class="bar"><i></i><i></i><i></i><span>bash</span><button class="copy">copiar</button></div><pre><code>sudo chown maria arquivo              # muda o dono
 sudo chown maria:equipe arquivo       # muda dono e grupo
 sudo chown -R www-data:www-data /var/www/site   # recursivo
 sudo chgrp equipe arquivo             # muda só o grupo
-```
-
-### Outros
-
-```bash
-umask                    # permissão padrão de novos arquivos (ex.: 0002)
-stat -c "%a %n" arquivo  # mostra a permissão em número
+</code></pre></div>
+<h3>Outros</h3>
+<div class="term"><div class="bar"><i></i><i></i><i></i><span>bash</span><button class="copy">copiar</button></div><pre><code>umask                    # permissão padrão de novos arquivos (ex.: 0002)
+stat -c &quot;%a %n&quot; arquivo  # mostra a permissão em número
 namei -l /var/www/site/index.html   # permissões de cada pasta do caminho
-```
-
-<p align="right"><a href="#topo">⬆ voltar ao topo</a></p>
-
----
-
-<a id="s12"></a>
-
-## 🛡️ 12. sudo e root
-
-| Comando | O que faz |
-|---|---|
-| `sudo comando` | Executa como administrador |
-| `sudo !!` | Repete o último comando com sudo |
-| `sudo -l` | Lista o que você pode fazer com sudo |
-| `sudo -i` | Abre um shell de root (use com moderação) |
-| `sudo -u maria comando` | Executa como outro usuário |
-| `sudo visudo` | Edita as regras do sudo com checagem de erro |
-
-> [!IMPORTANT]
-> Use `sudo` só quando precisa. Nunca trabalhe o dia todo logado como root. Tudo que você faz com `sudo` fica registrado em `/var/log/auth.log`.
-
-<p align="right"><a href="#topo">⬆ voltar ao topo</a></p>
-
----
-
-<a id="s13"></a>
-
-## ⚙️ 13. Processos
-
-| Comando | O que faz |
-|---|---|
-| `ps aux` | Lista todos os processos |
-| `ps aux \| grep nginx` | Procura um processo |
-| `pgrep -a ssh` | Mostra PID e comando de processos pelo nome |
-| `top` | Monitor em tempo real (`q` sai, `M` ordena por memória, `P` por CPU) |
-| `htop` | Monitor mais amigável (`sudo apt install htop`) |
-| `kill PID` | Pede para o processo terminar |
-| `kill -9 PID` | Força o encerramento (último recurso) |
-| `pkill nome` | Encerra pelo nome |
-| `comando &` | Roda em segundo plano |
-| `jobs` | Lista o que está em segundo plano |
-| `fg` | Traz de volta para a frente |
-| `Ctrl + Z` | Pausa o processo atual |
-| `bg` | Continua o processo pausado em segundo plano |
-| `nohup comando &` | Continua rodando mesmo se você sair |
-| `uptime` | Há quanto tempo o servidor está ligado e a carga |
-
-<p align="right"><a href="#topo">⬆ voltar ao topo</a></p>
-
----
-
-<a id="s14"></a>
-
-## 🔁 14. Serviços com systemd
-
-| Comando | O que faz |
-|---|---|
-| `systemctl status ssh` | Situação do serviço |
-| `sudo systemctl start nginx` | Liga |
-| `sudo systemctl stop nginx` | Desliga |
-| `sudo systemctl restart nginx` | Reinicia |
-| `sudo systemctl reload nginx` | Recarrega a configuração sem derrubar |
-| `sudo systemctl enable nginx` | Liga automaticamente no boot |
-| `sudo systemctl disable nginx` | Não liga mais no boot |
-| `sudo systemctl enable --now nginx` | Habilita e já liga |
-| `systemctl is-active ssh` | Responde `active` ou `inactive` |
-| `systemctl is-enabled ssh` | Responde `enabled` ou `disabled` |
-| `systemctl list-units --type=service --state=running` | Serviços rodando agora |
-| `systemctl --failed` | Serviços com falha |
-| `sudo systemctl reboot` | Reinicia o servidor |
-| `sudo systemctl poweroff` | Desliga o servidor |
-
-<p align="right"><a href="#topo">⬆ voltar ao topo</a></p>
-
----
-
-<a id="s15"></a>
-
-## 📜 15. Logs
-
-```bash
-sudo tail -n 50 /var/log/auth.log        # últimos logins e usos do sudo
+</code></pre></div>
+<a class="top" href="#topo">↑ topo</a></section><section id="s12"><header><span class="num">12</span><h2>🛡️ sudo e root</h2><span class="tag t07">aula 07</span></header><div class="tw"><table>
+<thead>
+<tr>
+<th>Comando</th>
+<th>O que faz</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>sudo comando</code></td>
+<td>Executa como administrador</td>
+</tr>
+<tr>
+<td><code>sudo !!</code></td>
+<td>Repete o último comando com sudo</td>
+</tr>
+<tr>
+<td><code>sudo -l</code></td>
+<td>Lista o que você pode fazer com sudo</td>
+</tr>
+<tr>
+<td><code>sudo -i</code></td>
+<td>Abre um shell de root (use com moderação)</td>
+</tr>
+<tr>
+<td><code>sudo -u maria comando</code></td>
+<td>Executa como outro usuário</td>
+</tr>
+<tr>
+<td><code>sudo visudo</code></td>
+<td>Edita as regras do sudo com checagem de erro</td>
+</tr>
+</tbody></table></div>
+<blockquote class="note">
+<p>Use <code>sudo</code> só quando precisa. Nunca trabalhe o dia todo logado como root. Tudo que você faz com <code>sudo</code> fica registrado em <code>/var/log/auth.log</code>.</p>
+</blockquote>
+<a class="top" href="#topo">↑ topo</a></section><section id="s13"><header><span class="num">13</span><h2>⚙️ Processos</h2><span class="tag textra">extra</span></header><div class="tw"><table>
+<thead>
+<tr>
+<th>Comando</th>
+<th>O que faz</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ps aux</code></td>
+<td>Lista todos os processos</td>
+</tr>
+<tr>
+<td><code>ps aux | grep nginx</code></td>
+<td>Procura um processo</td>
+</tr>
+<tr>
+<td><code>pgrep -a ssh</code></td>
+<td>Mostra PID e comando de processos pelo nome</td>
+</tr>
+<tr>
+<td><code>top</code></td>
+<td>Monitor em tempo real (<code>q</code> sai, <code>M</code> ordena por memória, <code>P</code> por CPU)</td>
+</tr>
+<tr>
+<td><code>htop</code></td>
+<td>Monitor mais amigável (<code>sudo apt install htop</code>)</td>
+</tr>
+<tr>
+<td><code>kill PID</code></td>
+<td>Pede para o processo terminar</td>
+</tr>
+<tr>
+<td><code>kill -9 PID</code></td>
+<td>Força o encerramento (último recurso)</td>
+</tr>
+<tr>
+<td><code>pkill nome</code></td>
+<td>Encerra pelo nome</td>
+</tr>
+<tr>
+<td><code>comando &amp;</code></td>
+<td>Roda em segundo plano</td>
+</tr>
+<tr>
+<td><code>jobs</code></td>
+<td>Lista o que está em segundo plano</td>
+</tr>
+<tr>
+<td><code>fg</code></td>
+<td>Traz de volta para a frente</td>
+</tr>
+<tr>
+<td><code>Ctrl + Z</code></td>
+<td>Pausa o processo atual</td>
+</tr>
+<tr>
+<td><code>bg</code></td>
+<td>Continua o processo pausado em segundo plano</td>
+</tr>
+<tr>
+<td><code>nohup comando &amp;</code></td>
+<td>Continua rodando mesmo se você sair</td>
+</tr>
+<tr>
+<td><code>uptime</code></td>
+<td>Há quanto tempo o servidor está ligado e a carga</td>
+</tr>
+</tbody></table></div>
+<a class="top" href="#topo">↑ topo</a></section><section id="s14"><header><span class="num">14</span><h2>🔁 Serviços com systemd</h2><span class="tag textra">extra</span></header><div class="tw"><table>
+<thead>
+<tr>
+<th>Comando</th>
+<th>O que faz</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>systemctl status ssh</code></td>
+<td>Situação do serviço</td>
+</tr>
+<tr>
+<td><code>sudo systemctl start nginx</code></td>
+<td>Liga</td>
+</tr>
+<tr>
+<td><code>sudo systemctl stop nginx</code></td>
+<td>Desliga</td>
+</tr>
+<tr>
+<td><code>sudo systemctl restart nginx</code></td>
+<td>Reinicia</td>
+</tr>
+<tr>
+<td><code>sudo systemctl reload nginx</code></td>
+<td>Recarrega a configuração sem derrubar</td>
+</tr>
+<tr>
+<td><code>sudo systemctl enable nginx</code></td>
+<td>Liga automaticamente no boot</td>
+</tr>
+<tr>
+<td><code>sudo systemctl disable nginx</code></td>
+<td>Não liga mais no boot</td>
+</tr>
+<tr>
+<td><code>sudo systemctl enable --now nginx</code></td>
+<td>Habilita e já liga</td>
+</tr>
+<tr>
+<td><code>systemctl is-active ssh</code></td>
+<td>Responde <code>active</code> ou <code>inactive</code></td>
+</tr>
+<tr>
+<td><code>systemctl is-enabled ssh</code></td>
+<td>Responde <code>enabled</code> ou <code>disabled</code></td>
+</tr>
+<tr>
+<td><code>systemctl list-units --type=service --state=running</code></td>
+<td>Serviços rodando agora</td>
+</tr>
+<tr>
+<td><code>systemctl --failed</code></td>
+<td>Serviços com falha</td>
+</tr>
+<tr>
+<td><code>sudo systemctl reboot</code></td>
+<td>Reinicia o servidor</td>
+</tr>
+<tr>
+<td><code>sudo systemctl poweroff</code></td>
+<td>Desliga o servidor</td>
+</tr>
+</tbody></table></div>
+<a class="top" href="#topo">↑ topo</a></section><section id="s15"><header><span class="num">15</span><h2>📜 Logs</h2><span class="tag textra">extra</span></header><div class="term"><div class="bar"><i></i><i></i><i></i><span>bash</span><button class="copy">copiar</button></div><pre><code>sudo tail -n 50 /var/log/auth.log        # últimos logins e usos do sudo
 sudo tail -f /var/log/auth.log           # acompanha ao vivo
 sudo tail -f /var/log/syslog             # log geral ao vivo
-sudo grep "Failed password" /var/log/auth.log    # senhas erradas
-sudo grep "Accepted" /var/log/auth.log           # logins que deram certo
+sudo grep &quot;Failed password&quot; /var/log/auth.log    # senhas erradas
+sudo grep &quot;Accepted&quot; /var/log/auth.log           # logins que deram certo
 sudo tail -f /var/log/ufw.log            # bloqueios do firewall
 
 journalctl -u ssh                        # log de um serviço
-journalctl -u ssh --since "1 hour ago"   # na última hora
+journalctl -u ssh --since &quot;1 hour ago&quot;   # na última hora
 journalctl -u nginx -f                   # ao vivo
 journalctl -p err -b                     # só erros desde o último boot
 journalctl --since today                 # tudo de hoje
 journalctl --disk-usage                  # quanto espaço os logs ocupam
 dmesg | tail                             # mensagens do kernel (discos, USB, rede)
-```
-
-<p align="right"><a href="#topo">⬆ voltar ao topo</a></p>
-
----
-
-<a id="s16"></a>
-
-## 💾 16. Disco, memória e sistema
-
-| Comando | O que faz |
-|---|---|
-| `df -h` | Espaço livre em cada disco (veja a coluna **Use%**) |
-| `df -h /` | Só o disco principal |
-| `du -sh pasta` | Tamanho de uma pasta |
-| `du -sh * \| sort -h` | Tamanho de cada item da pasta atual, ordenado |
-| `lsblk` | Discos e partições |
-| `free -h` | Memória (veja a coluna **available**) |
-| `uptime` | Tempo ligado e carga média |
-| `nproc` | Número de processadores |
-| `lscpu` | Detalhes do processador |
-| `uname -a` | Versão do kernel |
-| `cat /etc/os-release` | Versão da distribuição |
-| `hostnamectl` | Nome, sistema e kernel |
-| `timedatectl` | Data, hora e fuso horário |
-| `sudo timedatectl set-timezone America/Sao_Paulo` | Ajusta o fuso |
-
-<p align="right"><a href="#topo">⬆ voltar ao topo</a></p>
-
----
-
-<a id="s17"></a>
-
-## 📥 17. Pacotes e atualizações
-
-| Comando | O que faz |
-|---|---|
-| `sudo apt update` | Atualiza a lista de pacotes disponíveis |
-| `sudo apt upgrade` | Instala as atualizações |
-| `sudo apt update && sudo apt upgrade -y` | Os dois de uma vez |
-| `sudo apt full-upgrade` | Atualiza, incluindo trocas de dependências |
-| `sudo apt install nginx` | Instala |
-| `sudo apt remove nginx` | Remove o programa |
-| `sudo apt purge nginx` | Remove programa e configurações |
-| `sudo apt autoremove` | Remove dependências que sobraram |
-| `apt search termo` | Procura pacotes |
-| `apt show nginx` | Detalhes de um pacote |
-| `apt list --installed` | Lista o que está instalado |
-| `apt list --upgradable` | Lista o que tem atualização |
-| `sudo apt install unattended-upgrades` | Atualizações de segurança automáticas |
-
-> [!NOTE]
-> Em Fedora/RHEL o equivalente é `dnf` (`sudo dnf upgrade`, `sudo dnf install nginx`).
-
-<p align="right"><a href="#topo">⬆ voltar ao topo</a></p>
-
----
-
-<a id="s18"></a>
-
-## 🌐 18. Rede
-
-### Quem eu sou na rede
-
-| Comando | O que faz |
-|---|---|
-| `hostname` | Nome do servidor |
-| `hostname -I` | Endereços IP do servidor |
-| `ip a` | Todas as interfaces e IPs |
-| `ip -br a` | Resumo: interface, estado e IP |
-| `ip link` | Interfaces e endereço MAC |
-| `ip route` | Rotas e gateway (linha `default via`) |
-| `ip neigh` | Vizinhos da rede (tabela ARP) |
-| `resolvectl status` | Servidores DNS em uso |
-| `cat /etc/resolv.conf` | DNS configurado |
-| `cat /etc/hosts` | Nomes resolvidos localmente |
-
-### Testando conexões
-
-```bash
-ping -c 4 192.168.0.1          # chego no roteador?
+</code></pre></div>
+<a class="top" href="#topo">↑ topo</a></section><section id="s16"><header><span class="num">16</span><h2>💾 Disco, memória e sistema</h2><span class="tag textra">extra</span></header><div class="tw"><table>
+<thead>
+<tr>
+<th>Comando</th>
+<th>O que faz</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>df -h</code></td>
+<td>Espaço livre em cada disco (veja a coluna <strong>Use%</strong>)</td>
+</tr>
+<tr>
+<td><code>df -h /</code></td>
+<td>Só o disco principal</td>
+</tr>
+<tr>
+<td><code>du -sh pasta</code></td>
+<td>Tamanho de uma pasta</td>
+</tr>
+<tr>
+<td><code>du -sh * | sort -h</code></td>
+<td>Tamanho de cada item da pasta atual, ordenado</td>
+</tr>
+<tr>
+<td><code>lsblk</code></td>
+<td>Discos e partições</td>
+</tr>
+<tr>
+<td><code>free -h</code></td>
+<td>Memória (veja a coluna <strong>available</strong>)</td>
+</tr>
+<tr>
+<td><code>uptime</code></td>
+<td>Tempo ligado e carga média</td>
+</tr>
+<tr>
+<td><code>nproc</code></td>
+<td>Número de processadores</td>
+</tr>
+<tr>
+<td><code>lscpu</code></td>
+<td>Detalhes do processador</td>
+</tr>
+<tr>
+<td><code>uname -a</code></td>
+<td>Versão do kernel</td>
+</tr>
+<tr>
+<td><code>cat /etc/os-release</code></td>
+<td>Versão da distribuição</td>
+</tr>
+<tr>
+<td><code>hostnamectl</code></td>
+<td>Nome, sistema e kernel</td>
+</tr>
+<tr>
+<td><code>timedatectl</code></td>
+<td>Data, hora e fuso horário</td>
+</tr>
+<tr>
+<td><code>sudo timedatectl set-timezone America/Sao_Paulo</code></td>
+<td>Ajusta o fuso</td>
+</tr>
+</tbody></table></div>
+<a class="top" href="#topo">↑ topo</a></section><section id="s17"><header><span class="num">17</span><h2>📥 Pacotes e atualizações</h2><span class="tag textra">extra</span></header><div class="tw"><table>
+<thead>
+<tr>
+<th>Comando</th>
+<th>O que faz</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>sudo apt update</code></td>
+<td>Atualiza a lista de pacotes disponíveis</td>
+</tr>
+<tr>
+<td><code>sudo apt upgrade</code></td>
+<td>Instala as atualizações</td>
+</tr>
+<tr>
+<td><code>sudo apt update &amp;&amp; sudo apt upgrade -y</code></td>
+<td>Os dois de uma vez</td>
+</tr>
+<tr>
+<td><code>sudo apt full-upgrade</code></td>
+<td>Atualiza, incluindo trocas de dependências</td>
+</tr>
+<tr>
+<td><code>sudo apt install nginx</code></td>
+<td>Instala</td>
+</tr>
+<tr>
+<td><code>sudo apt remove nginx</code></td>
+<td>Remove o programa</td>
+</tr>
+<tr>
+<td><code>sudo apt purge nginx</code></td>
+<td>Remove programa e configurações</td>
+</tr>
+<tr>
+<td><code>sudo apt autoremove</code></td>
+<td>Remove dependências que sobraram</td>
+</tr>
+<tr>
+<td><code>apt search termo</code></td>
+<td>Procura pacotes</td>
+</tr>
+<tr>
+<td><code>apt show nginx</code></td>
+<td>Detalhes de um pacote</td>
+</tr>
+<tr>
+<td><code>apt list --installed</code></td>
+<td>Lista o que está instalado</td>
+</tr>
+<tr>
+<td><code>apt list --upgradable</code></td>
+<td>Lista o que tem atualização</td>
+</tr>
+<tr>
+<td><code>sudo apt install unattended-upgrades</code></td>
+<td>Atualizações de segurança automáticas</td>
+</tr>
+</tbody></table></div>
+<blockquote class="note">
+<p>Em Fedora/RHEL o equivalente é <code>dnf</code> (<code>sudo dnf upgrade</code>, <code>sudo dnf install nginx</code>).</p>
+</blockquote>
+<a class="top" href="#topo">↑ topo</a></section><section id="s18"><header><span class="num">18</span><h2>🌐 Rede</h2><span class="tag t08">aula 08</span></header><h3>Quem eu sou na rede</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Comando</th>
+<th>O que faz</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>hostname</code></td>
+<td>Nome do servidor</td>
+</tr>
+<tr>
+<td><code>hostname -I</code></td>
+<td>Endereços IP do servidor</td>
+</tr>
+<tr>
+<td><code>ip a</code></td>
+<td>Todas as interfaces e IPs</td>
+</tr>
+<tr>
+<td><code>ip -br a</code></td>
+<td>Resumo: interface, estado e IP</td>
+</tr>
+<tr>
+<td><code>ip link</code></td>
+<td>Interfaces e endereço MAC</td>
+</tr>
+<tr>
+<td><code>ip route</code></td>
+<td>Rotas e gateway (linha <code>default via</code>)</td>
+</tr>
+<tr>
+<td><code>ip neigh</code></td>
+<td>Vizinhos da rede (tabela ARP)</td>
+</tr>
+<tr>
+<td><code>resolvectl status</code></td>
+<td>Servidores DNS em uso</td>
+</tr>
+<tr>
+<td><code>cat /etc/resolv.conf</code></td>
+<td>DNS configurado</td>
+</tr>
+<tr>
+<td><code>cat /etc/hosts</code></td>
+<td>Nomes resolvidos localmente</td>
+</tr>
+</tbody></table></div>
+<h3>Testando conexões</h3>
+<div class="term"><div class="bar"><i></i><i></i><i></i><span>bash</span><button class="copy">copiar</button></div><pre><code>ping -c 4 192.168.0.1          # chego no roteador?
 ping -c 4 8.8.8.8              # chego na internet?
 ping -c 4 google.com           # o DNS funciona?
 traceroute -n google.com       # saltos até o destino (sudo apt install traceroute)
@@ -694,49 +1239,34 @@ resolvectl query google.com    # pergunta ao DNS
 dig google.com                 # consulta DNS detalhada
 dig +short google.com          # só o IP
 nslookup google.com            # consulta DNS simples
-```
-
-### Portas e serviços
-
-```bash
-sudo ss -tulnp                 # portas ouvindo + programa (t TCP, u UDP, l ouvindo, n números, p processo)
+</code></pre></div>
+<h3>Portas e serviços</h3>
+<div class="term"><div class="bar"><i></i><i></i><i></i><span>bash</span><button class="copy">copiar</button></div><pre><code>sudo ss -tulnp                 # portas ouvindo + programa (t TCP, u UDP, l ouvindo, n números, p processo)
 ss -tn                         # conexões TCP estabelecidas
 sudo ss -tlnp | grep :22       # quem está na porta 22
 sudo lsof -i :80               # quem usa a porta 80
 nc -zv 192.168.0.57 22         # a porta 22 daquele IP está aberta?
-```
-
-### Conversando com servidores web
-
-```bash
-curl https://exemplo.com.br             # baixa a página
+</code></pre></div>
+<h3>Conversando com servidores web</h3>
+<div class="term"><div class="bar"><i></i><i></i><i></i><span>bash</span><button class="copy">copiar</button></div><pre><code>curl https://exemplo.com.br             # baixa a página
 curl -I https://exemplo.com.br          # só o cabeçalho (código 200, 301, 404...)
 curl -v https://exemplo.com.br          # mostra toda a conversa
 wget https://exemplo.com.br/arquivo.zip # baixa um arquivo
 curl ifconfig.me                        # mostra o seu IP público
-```
-
-### Servidor web de teste
-
-```bash
-mkdir -p ~/site && cd ~/site
-echo "<h1>Servidor de teste</h1>" > index.html
+</code></pre></div>
+<h3>Servidor web de teste</h3>
+<div class="term"><div class="bar"><i></i><i></i><i></i><span>bash</span><button class="copy">copiar</button></div><pre><code>mkdir -p ~/site &amp;&amp; cd ~/site
+echo &quot;&lt;h1&gt;Servidor de teste&lt;/h1&gt;&quot; &gt; index.html
 python3 -m http.server 8080    # acesse http://IP-DO-SERVIDOR:8080 (Ctrl+C para parar)
-```
-
-### IP fixo no Ubuntu (netplan)
-
-```bash
-ls /etc/netplan/
+</code></pre></div>
+<h3>IP fixo no Ubuntu (netplan)</h3>
+<div class="term"><div class="bar"><i></i><i></i><i></i><span>bash</span><button class="copy">copiar</button></div><pre><code>ls /etc/netplan/
 sudo nano /etc/netplan/50-cloud-init.yaml
 sudo netplan try      # testa e desfaz sozinho se você perder o acesso
 sudo netplan apply    # aplica
-```
-
-Exemplo de configuração:
-
-```yaml
-network:
+</code></pre></div>
+<p>Exemplo de configuração:</p>
+<div class="term"><div class="bar"><i></i><i></i><i></i><span>yaml</span><button class="copy">copiar</button></div><pre><code>network:
   version: 2
   ethernets:
     enp0s3:
@@ -747,18 +1277,8 @@ network:
           via: 192.168.0.1
       nameservers:
         addresses: [1.1.1.1, 8.8.8.8]
-```
-
-<p align="right"><a href="#topo">⬆ voltar ao topo</a></p>
-
----
-
-<a id="s19"></a>
-
-## 🔑 19. SSH e cópia de arquivos
-
-```bash
-ssh usuario@192.168.0.57                 # conecta no servidor
+</code></pre></div>
+<a class="top" href="#topo">↑ topo</a></section><section id="s19"><header><span class="num">19</span><h2>🔑 SSH e cópia de arquivos</h2><span class="tag textra">extra</span></header><div class="term"><div class="bar"><i></i><i></i><i></i><span>bash</span><button class="copy">copiar</button></div><pre><code>ssh usuario@192.168.0.57                 # conecta no servidor
 ssh -p 2222 usuario@192.168.0.57         # porta diferente da 22
 exit                                     # sai
 
@@ -770,85 +1290,127 @@ scp arquivo.txt usuario@IP:/home/usuario/        # envia arquivo
 scp usuario@IP:/var/log/syslog ./                # baixa arquivo
 scp -r pasta/ usuario@IP:/home/usuario/          # envia pasta
 rsync -avz pasta/ usuario@IP:/home/usuario/pasta/ # sincroniza (só manda o que mudou)
-```
-
-> [!TIP]
-> No Windows 10/11, o `ssh`, o `scp` e o `ssh-keygen` já vêm instalados no Terminal/PowerShell.
-
-<p align="right"><a href="#topo">⬆ voltar ao topo</a></p>
-
----
-
-<a id="s20"></a>
-
-## 🧱 20. Firewall com ufw
-
-> [!CAUTION]
-> **Antes de ligar o firewall num servidor acessado por SSH, libere o SSH.** Se inverter a ordem, você se tranca para fora. Na VM, a saída é abrir a janela do VirtualBox e rodar `sudo ufw disable`.
-
-### A ordem que salva
-
-```bash
-sudo ufw status                    # ver se está ligado
+</code></pre></div>
+<blockquote class="note">
+<p>No Windows 10/11, o <code>ssh</code>, o <code>scp</code> e o <code>ssh-keygen</code> já vêm instalados no Terminal/PowerShell.</p>
+</blockquote>
+<a class="top" href="#topo">↑ topo</a></section><section id="s20"><header><span class="num">20</span><h2>🧱 Firewall com ufw</h2><span class="tag t08">aula 08</span></header><blockquote class="warn"><p><strong>Antes de ligar o firewall num servidor acessado por SSH, libere o SSH.</strong> Se inverter a ordem, você se tranca para fora. Na VM, a saída é abrir a janela do VirtualBox e rodar <code>sudo ufw disable</code>.</p>
+</blockquote>
+<h3>A ordem que salva</h3>
+<div class="term"><div class="bar"><i></i><i></i><i></i><span>bash</span><button class="copy">copiar</button></div><pre><code>sudo ufw status                    # ver se está ligado
 sudo ufw default deny incoming     # bloqueia tudo que entra
 sudo ufw default allow outgoing    # libera tudo que sai
 sudo ufw allow OpenSSH             # libera o SSH ANTES de ligar
 sudo ufw enable                    # liga o firewall
 sudo ufw status verbose            # confere regras e políticas
-```
-
-### Regras
-
-| Comando | O que faz |
-|---|---|
-| `sudo ufw allow 80/tcp` | Libera a porta 80 (HTTP) |
-| `sudo ufw allow 443/tcp` | Libera a porta 443 (HTTPS) |
-| `sudo ufw allow 'Nginx Full'` | Libera o perfil do nginx (80 e 443) |
-| `sudo ufw allow 8000:8100/tcp` | Libera uma faixa de portas |
-| `sudo ufw allow from 192.168.0.15` | Libera tudo vindo de um IP |
-| `sudo ufw allow from 192.168.0.15 to any port 22` | SSH só a partir de um IP |
-| `sudo ufw allow from 192.168.0.0/24 to any port 3306` | Banco só para a rede local |
-| `sudo ufw deny 23` | Bloqueia uma porta |
-| `sudo ufw reject 25` | Recusa avisando quem tentou |
-| `sudo ufw limit OpenSSH` | Bloqueia quem tenta conectar muitas vezes seguidas |
-| `sudo ufw app list` | Perfis de aplicativos disponíveis |
-
-### Gerenciando
-
-| Comando | O que faz |
-|---|---|
-| `sudo ufw status numbered` | Lista as regras com número |
-| `sudo ufw delete 3` | Apaga a regra 3 (confira o número antes) |
-| `sudo ufw delete allow 80/tcp` | Apaga pela descrição |
-| `sudo ufw insert 1 deny from 203.0.113.10` | Coloca uma regra no topo |
-| `sudo ufw disable` | Desliga o firewall |
-| `sudo ufw reload` | Recarrega as regras |
-| `sudo ufw reset` | Apaga todas as regras e desliga |
-| `sudo ufw logging on` | Liga o registro de bloqueios |
-| `sudo tail -f /var/log/ufw.log` | Acompanha os bloqueios (`[UFW BLOCK]`) |
-
-> [!NOTE]
-> O ufw permite ping (ICMP echo) por padrão, mesmo com `deny incoming`. Segurança de verdade é fechar as portas dos serviços.
-
-### Testando de outro computador
-
-```bash
-nc -zv IP-DO-SERVIDOR 8080                       # Linux/macOS
+</code></pre></div>
+<h3>Regras</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Comando</th>
+<th>O que faz</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>sudo ufw allow 80/tcp</code></td>
+<td>Libera a porta 80 (HTTP)</td>
+</tr>
+<tr>
+<td><code>sudo ufw allow 443/tcp</code></td>
+<td>Libera a porta 443 (HTTPS)</td>
+</tr>
+<tr>
+<td><code>sudo ufw allow &#39;Nginx Full&#39;</code></td>
+<td>Libera o perfil do nginx (80 e 443)</td>
+</tr>
+<tr>
+<td><code>sudo ufw allow 8000:8100/tcp</code></td>
+<td>Libera uma faixa de portas</td>
+</tr>
+<tr>
+<td><code>sudo ufw allow from 192.168.0.15</code></td>
+<td>Libera tudo vindo de um IP</td>
+</tr>
+<tr>
+<td><code>sudo ufw allow from 192.168.0.15 to any port 22</code></td>
+<td>SSH só a partir de um IP</td>
+</tr>
+<tr>
+<td><code>sudo ufw allow from 192.168.0.0/24 to any port 3306</code></td>
+<td>Banco só para a rede local</td>
+</tr>
+<tr>
+<td><code>sudo ufw deny 23</code></td>
+<td>Bloqueia uma porta</td>
+</tr>
+<tr>
+<td><code>sudo ufw reject 25</code></td>
+<td>Recusa avisando quem tentou</td>
+</tr>
+<tr>
+<td><code>sudo ufw limit OpenSSH</code></td>
+<td>Bloqueia quem tenta conectar muitas vezes seguidas</td>
+</tr>
+<tr>
+<td><code>sudo ufw app list</code></td>
+<td>Perfis de aplicativos disponíveis</td>
+</tr>
+</tbody></table></div>
+<h3>Gerenciando</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Comando</th>
+<th>O que faz</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>sudo ufw status numbered</code></td>
+<td>Lista as regras com número</td>
+</tr>
+<tr>
+<td><code>sudo ufw delete 3</code></td>
+<td>Apaga a regra 3 (confira o número antes)</td>
+</tr>
+<tr>
+<td><code>sudo ufw delete allow 80/tcp</code></td>
+<td>Apaga pela descrição</td>
+</tr>
+<tr>
+<td><code>sudo ufw insert 1 deny from 203.0.113.10</code></td>
+<td>Coloca uma regra no topo</td>
+</tr>
+<tr>
+<td><code>sudo ufw disable</code></td>
+<td>Desliga o firewall</td>
+</tr>
+<tr>
+<td><code>sudo ufw reload</code></td>
+<td>Recarrega as regras</td>
+</tr>
+<tr>
+<td><code>sudo ufw reset</code></td>
+<td>Apaga todas as regras e desliga</td>
+</tr>
+<tr>
+<td><code>sudo ufw logging on</code></td>
+<td>Liga o registro de bloqueios</td>
+</tr>
+<tr>
+<td><code>sudo tail -f /var/log/ufw.log</code></td>
+<td>Acompanha os bloqueios (<code>[UFW BLOCK]</code>)</td>
+</tr>
+</tbody></table></div>
+<blockquote class="note">
+<p>O ufw permite ping (ICMP echo) por padrão, mesmo com <code>deny incoming</code>. Segurança de verdade é fechar as portas dos serviços.</p>
+</blockquote>
+<h3>Testando de outro computador</h3>
+<div class="term"><div class="bar"><i></i><i></i><i></i><span>bash</span><button class="copy">copiar</button></div><pre><code>nc -zv IP-DO-SERVIDOR 8080                       # Linux/macOS
 Test-NetConnection IP-DO-SERVIDOR -Port 8080     # Windows PowerShell
-```
-
-<p align="right"><a href="#topo">⬆ voltar ao topo</a></p>
-
----
-
-<a id="s21"></a>
-
-## ✅ 21. Checklist diário do administrador
-
-Uma verificação rápida para fazer todo dia. O script completo está logo abaixo.
-
-```bash
-whoami                              # quem sou eu
+</code></pre></div>
+<a class="top" href="#topo">↑ topo</a></section><section id="s21"><header><span class="num">21</span><h2>✅ Checklist diário do administrador</h2><span class="tag textra">extra</span></header><p>Uma verificação rápida para fazer todo dia:</p>
+<div class="term"><div class="bar"><i></i><i></i><i></i><span>bash</span><button class="copy">copiar</button></div><pre><code>whoami                              # quem sou eu
 uptime                              # há quanto tempo está ligado e a carga
 df -h /                             # espaço em disco (atenção acima de 80%)
 free -h                             # memória disponível
@@ -858,71 +1420,76 @@ sudo ss -tulnp                      # o que está aberto
 sudo ufw status                     # o firewall está ligado?
 sudo tail -n 20 /var/log/auth.log   # últimos acessos e usos do sudo
 last -n 10                          # últimos logins
-apt list --upgradable 2>/dev/null   # atualizações pendentes
-```
-
-<details>
-<summary><b>Ver o script <code>checklist.sh</code></b></summary>
-
-
-
-```bash
-#!/usr/bin/env bash
-echo "== $(hostname) · $(date '+%d/%m/%Y %H:%M') =="
-echo; echo "-- Ligado há:";        uptime -p
-echo; echo "-- Disco:";            df -h / | tail -1
-echo; echo "-- Memória:";          free -h | awk '/Mem/ {print "usada " $3 " de " $2 " · disponível " $7}'
-echo; echo "-- Serviços com falha:"; systemctl --failed --no-legend || true
-echo; echo "-- Portas ouvindo:";   sudo ss -tulnH | awk '{print $1, $5}' | sort -u
-echo; echo "-- Firewall:";         sudo ufw status | head -1
-echo; echo "-- Senhas erradas hoje:"; sudo grep "$(date '+%b %e')" /var/log/auth.log | grep -c "Failed password"
-echo; echo "-- Atualizações pendentes:"; apt list --upgradable 2>/dev/null | tail -n +2 | wc -l
-```
-
-</details>
-
-Para rodar:
-
-```bash
-chmod +x checklist.sh
+apt list --upgradable 2&gt;/dev/null   # atualizações pendentes
+</code></pre></div>
+<p>Script pronto (<code>checklist.sh</code>):</p>
+<div class="term"><div class="bar"><i></i><i></i><i></i><span>bash</span><button class="copy">copiar</button></div><pre><code>#!/usr/bin/env bash
+echo &quot;== $(hostname) · $(date &#39;+%d/%m/%Y %H:%M&#39;) ==&quot;
+echo; echo &quot;-- Ligado há:&quot;;        uptime -p
+echo; echo &quot;-- Disco:&quot;;            df -h / | tail -1
+echo; echo &quot;-- Memória:&quot;;          free -h | awk &#39;/Mem/ {print &quot;usada &quot; $3 &quot; de &quot; $2 &quot; · disponível &quot; $7}&#39;
+echo; echo &quot;-- Serviços com falha:&quot;; systemctl --failed --no-legend || true
+echo; echo &quot;-- Portas ouvindo:&quot;;   sudo ss -tulnH | awk &#39;{print $1, $5}&#39; | sort -u
+echo; echo &quot;-- Firewall:&quot;;         sudo ufw status | head -1
+echo; echo &quot;-- Senhas erradas hoje:&quot;; sudo grep &quot;$(date &#39;+%b %e&#39;)&quot; /var/log/auth.log | grep -c &quot;Failed password&quot;
+echo; echo &quot;-- Atualizações pendentes:&quot;; apt list --upgradable 2&gt;/dev/null | tail -n +2 | wc -l
+</code></pre></div>
+<div class="term"><div class="bar"><i></i><i></i><i></i><span>bash</span><button class="copy">copiar</button></div><pre><code>chmod +x checklist.sh
 ./checklist.sh
-```
-
-<p align="right"><a href="#topo">⬆ voltar ao topo</a></p>
-
----
-
-<a id="s22"></a>
-
-## ☠️ 22. Comandos perigosos
-
-> [!WARNING]
-> Conheça para **não** usar sem pensar. Nunca rode nenhum deles num servidor de verdade.
-
-| Comando | Por que é perigoso |
-|---|---|
-| `rm -rf /` ou `sudo rm -rf /*` | Apaga o sistema inteiro |
-| `rm -rf pasta /` (com espaço sobrando) | Um espaço transforma "apagar a pasta" em "apagar a raiz" |
-| `chmod -R 777 /` | Destrói a segurança de todo o sistema |
-| `chown -R usuario /` | Quebra o sistema; serviços deixam de funcionar |
-| `> arquivo-importante` | Esvazia o arquivo na hora |
-| `dd if=... of=/dev/sda` | Sobrescreve o disco inteiro |
-| `:(){ :\|:& };:` | "Fork bomb": trava o servidor criando processos sem parar |
-| `curl site \| sudo bash` | Executa como root um script que você não leu |
-| `sudo ufw enable` sem liberar o SSH | Tranca você para fora do servidor remoto |
-
-<p align="right"><a href="#topo">⬆ voltar ao topo</a></p>
-
----
-
-<a id="licenca"></a>
-
-## 📄 Licença
-
-Material de estudo do canal **[Terminal Aberto](https://www.youtube.com/@OpenTerm)**, de Jorge Scatolin · [P&S DataSec](https://psdatasec.com.br).
-
-Distribuído sob a licença [Creative Commons Atribuição 4.0 (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/deed.pt-br): pode usar, adaptar e compartilhar, desde que cite a fonte.
-
-<p align="center">
-  <sub>Gostou? Deixe uma ⭐ no repositório e assista às aulas no <a href="https://www.youtube.com/@OpenTerm">Terminal Aberto</a>.</sub>
-</p>
+</code></pre></div>
+<a class="top" href="#topo">↑ topo</a></section><section id="s22"><header><span class="num">22</span><h2>☠️ Comandos perigosos</h2><span class="tag textra">extra</span></header><p>Conheça para <strong>não</strong> usar sem pensar:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Comando</th>
+<th>Por que é perigoso</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>rm -rf /</code> ou <code>sudo rm -rf /*</code></td>
+<td>Apaga o sistema inteiro</td>
+</tr>
+<tr>
+<td><code>rm -rf pasta /</code> (com espaço sobrando)</td>
+<td>Um espaço transforma &quot;apagar a pasta&quot; em &quot;apagar a raiz&quot;</td>
+</tr>
+<tr>
+<td><code>chmod -R 777 /</code></td>
+<td>Destrói a segurança de todo o sistema</td>
+</tr>
+<tr>
+<td><code>chown -R usuario /</code></td>
+<td>Quebra o sistema; serviços deixam de funcionar</td>
+</tr>
+<tr>
+<td><code>&gt; arquivo-importante</code></td>
+<td>Esvazia o arquivo na hora</td>
+</tr>
+<tr>
+<td><code>dd if=... of=/dev/sda</code></td>
+<td>Sobrescreve o disco inteiro</td>
+</tr>
+<tr>
+<td><code>:(){ :|:&amp; };:</code></td>
+<td>&quot;Fork bomb&quot;: trava o servidor criando processos sem parar</td>
+</tr>
+<tr>
+<td><code>curl site | sudo bash</code></td>
+<td>Executa como root um script que você não leu</td>
+</tr>
+<tr>
+<td><code>sudo ufw enable</code> sem liberar o SSH</td>
+<td>Tranca você para fora do servidor remoto</td>
+</tr>
+</tbody></table></div>
+<a class="top" href="#topo">↑ topo</a></section>
+<footer><p>Material das aulas <b>Linux na prática</b> do canal <a href="https://www.youtube.com/@OpenTerm">Terminal Aberto</a>, de Jorge Scatolin · <a href="https://psdatasec.com.br">P&amp;S DataSec</a>.</p><p>Licença <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br">CC BY 4.0</a>: use e compartilhe citando a fonte.</p></footer>
+</main>
+<button id="menu" aria-label="menu">☰</button>
+<script>document.querySelectorAll('.copy').forEach(b=>b.onclick=()=>{const t=b.closest('.term').querySelector('code').innerText;navigator.clipboard.writeText(t).then(()=>{b.textContent='copiado ✓';b.classList.add('ok');setTimeout(()=>{b.textContent='copiar';b.classList.remove('ok')},1500)})});
+const q=document.getElementById('q'),secs=[...document.querySelectorAll('section')],links=[...document.querySelectorAll('#nav a')];
+q.oninput=()=>{const v=q.value.trim().toLowerCase();let n=0;secs.forEach((s,i)=>{const ok=!v||s.innerText.toLowerCase().includes(v);s.hidden=!ok;links[i].classList.toggle('hide',!ok);if(ok)n++});document.getElementById('none').hidden=n>0};
+document.addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement!==q){e.preventDefault();q.focus()}});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle('on',l.dataset.s===e.target.id))}}),{rootMargin:'-20% 0px -70% 0px'});secs.forEach(s=>io.observe(s));
+const side=document.getElementById('side');document.getElementById('menu').onclick=()=>side.classList.toggle('open');links.forEach(l=>l.onclick=()=>side.classList.remove('open'));
+</script></body></html>
