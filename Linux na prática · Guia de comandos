@@ -1,0 +1,803 @@
+# Linux na prática · Guia de comandos
+
+Guia de referência das aulas **Linux na prática** do canal [Terminal Aberto](https://www.youtube.com/@OpenTerm): diretórios, arquivos, permissões, usuários, processos e serviços, rede e firewall.
+
+Todos os comandos foram pensados para **Ubuntu Server** (e derivados do Debian), rodando numa máquina virtual de laboratório. Em outras distribuições a maioria funciona igual; as diferenças estão indicadas.
+
+> ⚠️ **Pratique numa VM com snapshot.** Alguns comandos deste guia apagam arquivos, mudam permissões ou fecham portas. Num laboratório, um erro se desfaz em um clique.
+
+---
+
+## Sumário
+
+1. [O prompt e os atalhos do terminal](#1-o-prompt-e-os-atalhos-do-terminal)
+2. [Pedindo ajuda](#2-pedindo-ajuda)
+3. [Diretórios: onde estou e para onde vou](#3-diretórios-onde-estou-e-para-onde-vou)
+4. [A árvore do Linux](#4-a-árvore-do-linux)
+5. [Arquivos: criar, ler, copiar, mover, apagar](#5-arquivos-criar-ler-copiar-mover-apagar)
+6. [Editando arquivos](#6-editando-arquivos)
+7. [Procurando arquivos e conteúdo](#7-procurando-arquivos-e-conteúdo)
+8. [Redirecionamento e pipe](#8-redirecionamento-e-pipe)
+9. [Compactando e arquivando](#9-compactando-e-arquivando)
+10. [Usuários e grupos](#10-usuários-e-grupos)
+11. [Permissões](#11-permissões)
+12. [sudo e root](#12-sudo-e-root)
+13. [Processos](#13-processos)
+14. [Serviços com systemd](#14-serviços-com-systemd)
+15. [Logs](#15-logs)
+16. [Disco, memória e sistema](#16-disco-memória-e-sistema)
+17. [Pacotes e atualizações](#17-pacotes-e-atualizações)
+18. [Rede](#18-rede)
+19. [SSH e cópia de arquivos](#19-ssh-e-cópia-de-arquivos)
+20. [Firewall com ufw](#20-firewall-com-ufw)
+21. [Checklist diário do administrador](#21-checklist-diário-do-administrador)
+22. [Comandos perigosos](#22-comandos-perigosos)
+
+---
+
+## 1. O prompt e os atalhos do terminal
+
+```
+jorge@srv-lab:~$
+│     │       │ └── $ usuário comum  ·  # administrador (root)
+│     │       └──── pasta atual (~ = sua pasta pessoal)
+│     └──────────── nome do computador
+└────────────────── usuário
+```
+
+| Atalho | O que faz |
+|---|---|
+| `Tab` | Completa nomes de comandos, pastas e arquivos |
+| `Tab Tab` | Mostra as opções possíveis |
+| `↑` / `↓` | Navega pelos comandos anteriores |
+| `Ctrl + C` | Interrompe o comando em execução |
+| `Ctrl + L` ou `clear` | Limpa a tela |
+| `Ctrl + A` / `Ctrl + E` | Vai para o início / fim da linha |
+| `Ctrl + U` | Apaga do cursor até o início da linha |
+| `Ctrl + R` | Busca no histórico de comandos |
+| `Ctrl + D` ou `exit` | Sai do terminal / da sessão SSH |
+| `!!` | Repete o último comando (ex.: `sudo !!`) |
+
+```bash
+history              # lista os comandos já digitados
+history | grep apt   # procura no histórico
+!42                  # executa o comando de número 42 do histórico
+```
+
+---
+
+## 2. Pedindo ajuda
+
+| Comando | O que faz |
+|---|---|
+| `comando --help` | Resumo das opções |
+| `man comando` | Manual completo (`q` sai, `/palavra` procura) |
+| `man -k palavra` | Procura manuais por assunto |
+| `whatis comando` | Descrição de uma linha |
+| `type comando` | Mostra se é comando interno, alias ou programa |
+| `which comando` | Mostra onde está o programa |
+
+```bash
+ls --help
+man chmod
+man -k firewall
+which python3
+```
+
+---
+
+## 3. Diretórios: onde estou e para onde vou
+
+| Comando | O que faz |
+|---|---|
+| `pwd` | Mostra a pasta atual |
+| `ls` | Lista o conteúdo |
+| `ls -l` | Lista detalhada (permissões, dono, tamanho, data) |
+| `ls -a` | Mostra arquivos ocultos (começam com `.`) |
+| `ls -lah` | Detalhada, ocultos e tamanhos legíveis (K, M, G) |
+| `ls -lt` | Ordena por data, mais recentes primeiro |
+| `ls -lS` | Ordena por tamanho |
+| `ls -R` | Lista recursivamente (pastas dentro de pastas) |
+| `cd pasta` | Entra na pasta |
+| `cd ..` | Sobe um nível |
+| `cd ~` ou `cd` | Vai para a pasta pessoal |
+| `cd -` | Volta para a pasta anterior |
+| `cd /` | Vai para a raiz |
+| `mkdir pasta` | Cria uma pasta |
+| `mkdir -p a/b/c` | Cria o caminho inteiro de uma vez |
+| `rmdir pasta` | Apaga pasta **vazia** |
+| `tree` | Mostra a árvore de pastas (`sudo apt install tree`) |
+| `tree -L 2 /` | Árvore da raiz, só 2 níveis |
+
+### Caminho absoluto x relativo
+
+```bash
+cd /home/jorge/projetos   # absoluto: começa na raiz, funciona de qualquer lugar
+cd projetos               # relativo: parte da pasta atual
+cd ../outra-pasta         # sobe um nível e entra em outra-pasta
+cd ./script.sh            # ./ = "nesta pasta"
+```
+
+| Símbolo | Significa |
+|---|---|
+| `/` | Raiz do sistema |
+| `~` | Pasta pessoal do usuário |
+| `.` | Pasta atual |
+| `..` | Pasta de cima |
+| `-` | Pasta anterior (com `cd`) |
+
+---
+
+## 4. A árvore do Linux
+
+```
+/
+├── bin, sbin   → programas essenciais (hoje apontam para /usr)
+├── boot        → kernel e arquivos de inicialização
+├── dev         → dispositivos: discos, USB, terminais
+├── etc         → configurações do sistema e dos serviços
+├── home        → pastas dos usuários (/home/jorge)
+├── lib         → bibliotecas do sistema
+├── media, mnt  → pontos de montagem (pendrive, discos extras)
+├── opt         → programas instalados à parte
+├── proc, sys   → informações do kernel em tempo real
+├── root        → pasta pessoal do administrador
+├── run         → dados temporários de serviços em execução
+├── srv         → dados de serviços (sites, FTP)
+├── tmp         → temporários, apagados no reboot
+├── usr         → programas, bibliotecas e documentação
+└── var         → dados que mudam: logs, filas, cache, sites
+    ├── log     → registros do sistema
+    └── www     → sites (padrão do nginx/apache)
+```
+
+Arquivos que vale conhecer:
+
+| Arquivo | O que guarda |
+|---|---|
+| `/etc/passwd` | Lista de usuários |
+| `/etc/group` | Lista de grupos |
+| `/etc/shadow` | Senhas (criptografadas; só root lê) |
+| `/etc/hostname` | Nome do servidor |
+| `/etc/hosts` | Tabela local de nomes → IP |
+| `/etc/ssh/sshd_config` | Configuração do servidor SSH |
+| `/etc/netplan/` | Configuração de rede (Ubuntu) |
+| `/etc/os-release` | Versão da distribuição |
+| `/var/log/auth.log` | Logins, sudo e tentativas de acesso |
+| `/var/log/syslog` | Log geral do sistema |
+| `/var/log/ufw.log` | Bloqueios do firewall |
+
+---
+
+## 5. Arquivos: criar, ler, copiar, mover, apagar
+
+### Criar
+
+```bash
+touch notas.txt                       # cria arquivo vazio (ou atualiza a data)
+echo "primeira linha" > notas.txt     # cria/sobrescreve com o texto
+echo "segunda linha" >> notas.txt     # acrescenta no fim
+cat > lista.txt                       # digita o conteúdo; Ctrl+D para salvar
+```
+
+### Ler
+
+| Comando | O que faz |
+|---|---|
+| `cat arquivo` | Mostra o conteúdo inteiro |
+| `cat -n arquivo` | Mostra com número das linhas |
+| `less arquivo` | Lê página por página (`q` sai, `/` procura, `G` vai ao fim) |
+| `head arquivo` | 10 primeiras linhas |
+| `head -n 20 arquivo` | 20 primeiras linhas |
+| `tail arquivo` | 10 últimas linhas |
+| `tail -n 50 arquivo` | 50 últimas linhas |
+| `tail -f arquivo` | Acompanha ao vivo (Ctrl+C sai) |
+| `wc -l arquivo` | Conta linhas |
+| `wc -w arquivo` | Conta palavras |
+| `file arquivo` | Diz o tipo do arquivo |
+| `stat arquivo` | Detalhes: tamanho, datas, permissões, dono |
+| `diff a.txt b.txt` | Mostra diferenças entre dois arquivos |
+
+### Copiar, mover, renomear
+
+| Comando | O que faz |
+|---|---|
+| `cp origem destino` | Copia arquivo |
+| `cp -r pasta destino` | Copia pasta com tudo dentro |
+| `cp -i origem destino` | Pergunta antes de sobrescrever |
+| `cp -p origem destino` | Mantém permissões e datas |
+| `mv origem destino` | Move arquivo ou pasta |
+| `mv antigo.txt novo.txt` | Renomeia |
+| `mv -i origem destino` | Pergunta antes de sobrescrever |
+
+### Apagar
+
+| Comando | O que faz |
+|---|---|
+| `rm arquivo` | Apaga arquivo (**não tem lixeira**) |
+| `rm -i arquivo` | Pergunta antes de apagar |
+| `rm -r pasta` | Apaga pasta e tudo dentro |
+| `rm -ri pasta` | Apaga pasta perguntando item por item |
+
+### Links
+
+```bash
+ln -s /var/log/syslog ~/syslog-atalho   # cria atalho (link simbólico)
+ls -l ~/syslog-atalho                   # mostra para onde aponta
+```
+
+---
+
+## 6. Editando arquivos
+
+### nano (recomendado para começar)
+
+```bash
+nano arquivo.txt
+sudo nano /etc/hosts      # arquivos do sistema precisam de sudo
+```
+
+| Atalho no nano | O que faz |
+|---|---|
+| `Ctrl + O` | Salva |
+| `Ctrl + X` | Sai |
+| `Ctrl + W` | Procura |
+| `Ctrl + K` | Recorta a linha |
+| `Ctrl + U` | Cola |
+| `Alt + U` | Desfaz |
+| `Ctrl + _` | Vai para a linha número... |
+
+### vim (o básico para não ficar preso)
+
+| Tecla | O que faz |
+|---|---|
+| `i` | Entra no modo de edição |
+| `Esc` | Volta ao modo de comando |
+| `:w` | Salva |
+| `:q` | Sai |
+| `:wq` | Salva e sai |
+| `:q!` | Sai sem salvar |
+| `/palavra` | Procura |
+
+---
+
+## 7. Procurando arquivos e conteúdo
+
+### find: procura arquivos pelo nome, tipo, tamanho, data
+
+```bash
+find ~ -name "*.txt"                  # .txt na pasta pessoal
+find / -name "sshd_config" 2>/dev/null # no sistema inteiro, sem mensagens de erro
+find . -iname "relatorio*"            # ignora maiúsculas/minúsculas
+find /var/log -type f -size +10M      # arquivos com mais de 10 MB
+find ~ -type d -name "projetos"       # só pastas
+find /tmp -mtime +7                   # modificados há mais de 7 dias
+find ~ -name "*.log" -delete          # encontra e apaga (cuidado!)
+```
+
+### grep: procura texto dentro dos arquivos
+
+```bash
+grep "Port" /etc/ssh/sshd_config      # linhas que contêm "Port"
+grep -i "port" arquivo                # ignora maiúsculas
+grep -n "erro" arquivo                # mostra o número da linha
+grep -v "^#" arquivo                  # linhas que NÃO começam com # (tira comentários)
+grep -r "srv-lab" /etc 2>/dev/null    # procura em todas as subpastas
+grep -c "Failed" /var/log/auth.log    # conta as ocorrências
+grep -E "erro|falha" arquivo          # uma palavra OU outra
+```
+
+### Outros
+
+```bash
+locate arquivo        # busca rápida no índice (sudo apt install plocate)
+which nginx           # onde está um programa
+whereis ssh           # programa, configuração e manual
+```
+
+---
+
+## 8. Redirecionamento e pipe
+
+| Símbolo | O que faz | Exemplo |
+|---|---|---|
+| `>` | Envia a saída para um arquivo, **apagando** o conteúdo | `ls > lista.txt` |
+| `>>` | Envia a saída **acrescentando** no fim | `date >> log.txt` |
+| `<` | Usa um arquivo como entrada | `wc -l < lista.txt` |
+| `2>` | Envia só os erros | `find / -name x 2> erros.txt` |
+| `2>/dev/null` | Descarta os erros | `find / -name x 2>/dev/null` |
+| `&>` | Envia saída e erros juntos | `comando &> tudo.txt` |
+| `\|` | Pipe: a saída de um vira entrada do próximo | `ls /etc \| wc -l` |
+| `&&` | Roda o segundo só se o primeiro der certo | `apt update && apt upgrade` |
+| `;` | Roda um depois do outro, sempre | `cd /tmp; ls` |
+
+Exemplos com pipe:
+
+```bash
+ls /etc | wc -l                                      # quantos itens há em /etc
+sudo grep "Failed password" /var/log/auth.log | wc -l # tentativas de senha errada
+ps aux | grep ssh                                    # processos do ssh
+cat /etc/passwd | cut -d: -f1                        # só os nomes de usuário
+cat /etc/passwd | cut -d: -f1 | sort                 # em ordem alfabética
+history | tail -n 20                                 # últimos 20 comandos
+du -sh /var/* 2>/dev/null | sort -h                  # pastas de /var por tamanho
+sudo grep "Failed password" /var/log/auth.log | awk '{print $(NF-3)}' | sort | uniq -c | sort -nr
+                                                     # IPs que mais erraram a senha
+echo "texto" | tee arquivo.txt                       # mostra na tela E grava no arquivo
+```
+
+Comandos úteis para encadear: `sort`, `uniq`, `cut`, `awk`, `sed`, `tr`, `head`, `tail`, `wc`, `tee`, `xargs`.
+
+---
+
+## 9. Compactando e arquivando
+
+```bash
+tar -czvf backup.tar.gz pasta/        # cria arquivo compactado
+tar -tzvf backup.tar.gz               # lista o conteúdo sem extrair
+tar -xzvf backup.tar.gz               # extrai na pasta atual
+tar -xzvf backup.tar.gz -C /tmp       # extrai em outra pasta
+zip -r site.zip site/                 # cria .zip (sudo apt install zip)
+unzip site.zip                        # extrai .zip
+gzip arquivo.log                      # compacta um arquivo
+gunzip arquivo.log.gz                 # descompacta
+```
+
+Opções do `tar`: `c` criar · `x` extrair · `t` listar · `z` gzip · `v` mostrar progresso · `f` nome do arquivo.
+
+---
+
+## 10. Usuários e grupos
+
+| Comando | O que faz |
+|---|---|
+| `whoami` | Mostra o usuário atual |
+| `id` | UID, grupo principal e grupos |
+| `id usuario` | Mesmo, para outro usuário |
+| `groups` | Grupos do usuário atual |
+| `who` | Quem está logado agora |
+| `w` | Quem está logado e o que está fazendo |
+| `last` | Histórico de logins |
+| `lastlog` | Último login de cada usuário |
+| `sudo adduser maria` | Cria usuário (interativo, cria /home/maria) |
+| `sudo deluser maria` | Remove usuário |
+| `sudo deluser --remove-home maria` | Remove usuário e a pasta pessoal |
+| `sudo passwd maria` | Define/troca a senha de outro usuário |
+| `passwd` | Troca a sua própria senha |
+| `sudo usermod -aG grupo maria` | Adiciona maria a um grupo (**o `-a` é essencial**) |
+| `sudo usermod -aG sudo maria` | Dá poder de administrador para maria |
+| `sudo gpasswd -d maria grupo` | Remove maria de um grupo |
+| `sudo addgroup equipe` | Cria grupo |
+| `sudo delgroup equipe` | Remove grupo |
+| `sudo passwd -l maria` | Bloqueia a conta |
+| `sudo passwd -u maria` | Desbloqueia a conta |
+| `sudo chage -l maria` | Mostra validade da senha |
+| `su - maria` | Entra como maria |
+| `sudo -u maria comando` | Executa um comando como maria |
+
+> Depois de adicionar alguém a um grupo, a mudança vale no **próximo login** dessa pessoa.
+
+---
+
+## 11. Permissões
+
+### Lendo o `ls -l`
+
+```
+-rwxr-xr--  1  jorge  equipe  1234  dez  3 19:00  script.sh
+│└┬┘└┬┘└┬┘     └─┬─┘  └──┬─┘
+│ │  │  │        │       └── grupo dono
+│ │  │  │        └────────── usuário dono
+│ │  │  └─ outros:  r--  (ler)
+│ │  └──── grupo:   r-x  (ler e executar)
+│ └─────── dono:    rwx  (ler, escrever e executar)
+└───────── tipo: - arquivo · d pasta · l link
+```
+
+| Letra | Em arquivo | Em pasta | Valor |
+|---|---|---|---|
+| `r` | Ler o conteúdo | Listar o que tem dentro | 4 |
+| `w` | Alterar o conteúdo | Criar e apagar arquivos dentro | 2 |
+| `x` | Executar como programa | Entrar na pasta (`cd`) | 1 |
+
+### chmod com letras
+
+```bash
+chmod +x script.sh        # executável para todos
+chmod u+x script.sh       # executável só para o dono
+chmod g-w arquivo         # tira escrita do grupo
+chmod o-r arquivo         # tira leitura dos outros
+chmod o= arquivo          # tira tudo dos outros
+chmod u=rw,g=r,o= arq     # define exatamente
+chmod -R g+w pasta/       # aplica em tudo dentro da pasta
+```
+
+`u` dono · `g` grupo · `o` outros · `a` todos · `+` adiciona · `-` retira · `=` define
+
+### chmod com números
+
+Some os valores: **r = 4, w = 2, x = 1**.
+
+| Número | Letras | Uso típico |
+|---|---|---|
+| `755` | `rwxr-xr-x` | Scripts e pastas públicas |
+| `750` | `rwxr-x---` | Pasta de uma equipe |
+| `700` | `rwx------` | Pasta privada (ex.: `~/.ssh`) |
+| `644` | `rw-r--r--` | Arquivos comuns, páginas de site |
+| `640` | `rw-r-----` | Configurações lidas por um grupo |
+| `600` | `rw-------` | Segredos: senhas, chaves, `.env` |
+| `777` | `rwxrwxrwx` | **Nunca.** Equivale a tirar a porta da sala |
+
+```bash
+chmod 755 script.sh
+chmod 600 .env
+chmod 700 ~/.ssh
+chmod 600 ~/.ssh/authorized_keys
+```
+
+### Dono e grupo
+
+```bash
+sudo chown maria arquivo              # muda o dono
+sudo chown maria:equipe arquivo       # muda dono e grupo
+sudo chown -R www-data:www-data /var/www/site   # recursivo
+sudo chgrp equipe arquivo             # muda só o grupo
+```
+
+### Outros
+
+```bash
+umask                    # permissão padrão de novos arquivos (ex.: 0002)
+stat -c "%a %n" arquivo  # mostra a permissão em número
+namei -l /var/www/site/index.html   # permissões de cada pasta do caminho
+```
+
+---
+
+## 12. sudo e root
+
+| Comando | O que faz |
+|---|---|
+| `sudo comando` | Executa como administrador |
+| `sudo !!` | Repete o último comando com sudo |
+| `sudo -l` | Lista o que você pode fazer com sudo |
+| `sudo -i` | Abre um shell de root (use com moderação) |
+| `sudo -u maria comando` | Executa como outro usuário |
+| `sudo visudo` | Edita as regras do sudo com checagem de erro |
+
+> Use `sudo` só quando precisa. Nunca trabalhe o dia todo logado como root. Tudo que você faz com `sudo` fica registrado em `/var/log/auth.log`.
+
+---
+
+## 13. Processos
+
+| Comando | O que faz |
+|---|---|
+| `ps aux` | Lista todos os processos |
+| `ps aux \| grep nginx` | Procura um processo |
+| `pgrep -a ssh` | Mostra PID e comando de processos pelo nome |
+| `top` | Monitor em tempo real (`q` sai, `M` ordena por memória, `P` por CPU) |
+| `htop` | Monitor mais amigável (`sudo apt install htop`) |
+| `kill PID` | Pede para o processo terminar |
+| `kill -9 PID` | Força o encerramento (último recurso) |
+| `pkill nome` | Encerra pelo nome |
+| `comando &` | Roda em segundo plano |
+| `jobs` | Lista o que está em segundo plano |
+| `fg` | Traz de volta para a frente |
+| `Ctrl + Z` | Pausa o processo atual |
+| `bg` | Continua o processo pausado em segundo plano |
+| `nohup comando &` | Continua rodando mesmo se você sair |
+| `uptime` | Há quanto tempo o servidor está ligado e a carga |
+
+---
+
+## 14. Serviços com systemd
+
+| Comando | O que faz |
+|---|---|
+| `systemctl status ssh` | Situação do serviço |
+| `sudo systemctl start nginx` | Liga |
+| `sudo systemctl stop nginx` | Desliga |
+| `sudo systemctl restart nginx` | Reinicia |
+| `sudo systemctl reload nginx` | Recarrega a configuração sem derrubar |
+| `sudo systemctl enable nginx` | Liga automaticamente no boot |
+| `sudo systemctl disable nginx` | Não liga mais no boot |
+| `sudo systemctl enable --now nginx` | Habilita e já liga |
+| `systemctl is-active ssh` | Responde `active` ou `inactive` |
+| `systemctl is-enabled ssh` | Responde `enabled` ou `disabled` |
+| `systemctl list-units --type=service --state=running` | Serviços rodando agora |
+| `systemctl --failed` | Serviços com falha |
+| `sudo systemctl reboot` | Reinicia o servidor |
+| `sudo systemctl poweroff` | Desliga o servidor |
+
+---
+
+## 15. Logs
+
+```bash
+sudo tail -n 50 /var/log/auth.log        # últimos logins e usos do sudo
+sudo tail -f /var/log/auth.log           # acompanha ao vivo
+sudo tail -f /var/log/syslog             # log geral ao vivo
+sudo grep "Failed password" /var/log/auth.log    # senhas erradas
+sudo grep "Accepted" /var/log/auth.log           # logins que deram certo
+sudo tail -f /var/log/ufw.log            # bloqueios do firewall
+
+journalctl -u ssh                        # log de um serviço
+journalctl -u ssh --since "1 hour ago"   # na última hora
+journalctl -u nginx -f                   # ao vivo
+journalctl -p err -b                     # só erros desde o último boot
+journalctl --since today                 # tudo de hoje
+journalctl --disk-usage                  # quanto espaço os logs ocupam
+dmesg | tail                             # mensagens do kernel (discos, USB, rede)
+```
+
+---
+
+## 16. Disco, memória e sistema
+
+| Comando | O que faz |
+|---|---|
+| `df -h` | Espaço livre em cada disco (veja a coluna **Use%**) |
+| `df -h /` | Só o disco principal |
+| `du -sh pasta` | Tamanho de uma pasta |
+| `du -sh * \| sort -h` | Tamanho de cada item da pasta atual, ordenado |
+| `lsblk` | Discos e partições |
+| `free -h` | Memória (veja a coluna **available**) |
+| `uptime` | Tempo ligado e carga média |
+| `nproc` | Número de processadores |
+| `lscpu` | Detalhes do processador |
+| `uname -a` | Versão do kernel |
+| `cat /etc/os-release` | Versão da distribuição |
+| `hostnamectl` | Nome, sistema e kernel |
+| `timedatectl` | Data, hora e fuso horário |
+| `sudo timedatectl set-timezone America/Sao_Paulo` | Ajusta o fuso |
+
+---
+
+## 17. Pacotes e atualizações
+
+| Comando | O que faz |
+|---|---|
+| `sudo apt update` | Atualiza a lista de pacotes disponíveis |
+| `sudo apt upgrade` | Instala as atualizações |
+| `sudo apt update && sudo apt upgrade -y` | Os dois de uma vez |
+| `sudo apt full-upgrade` | Atualiza, incluindo trocas de dependências |
+| `sudo apt install nginx` | Instala |
+| `sudo apt remove nginx` | Remove o programa |
+| `sudo apt purge nginx` | Remove programa e configurações |
+| `sudo apt autoremove` | Remove dependências que sobraram |
+| `apt search termo` | Procura pacotes |
+| `apt show nginx` | Detalhes de um pacote |
+| `apt list --installed` | Lista o que está instalado |
+| `apt list --upgradable` | Lista o que tem atualização |
+| `sudo apt install unattended-upgrades` | Atualizações de segurança automáticas |
+
+> Em Fedora/RHEL o equivalente é `dnf` (`sudo dnf upgrade`, `sudo dnf install nginx`).
+
+---
+
+## 18. Rede
+
+### Quem eu sou na rede
+
+| Comando | O que faz |
+|---|---|
+| `hostname` | Nome do servidor |
+| `hostname -I` | Endereços IP do servidor |
+| `ip a` | Todas as interfaces e IPs |
+| `ip -br a` | Resumo: interface, estado e IP |
+| `ip link` | Interfaces e endereço MAC |
+| `ip route` | Rotas e gateway (linha `default via`) |
+| `ip neigh` | Vizinhos da rede (tabela ARP) |
+| `resolvectl status` | Servidores DNS em uso |
+| `cat /etc/resolv.conf` | DNS configurado |
+| `cat /etc/hosts` | Nomes resolvidos localmente |
+
+### Testando conexões
+
+```bash
+ping -c 4 192.168.0.1          # chego no roteador?
+ping -c 4 8.8.8.8              # chego na internet?
+ping -c 4 google.com           # o DNS funciona?
+traceroute -n google.com       # saltos até o destino (sudo apt install traceroute)
+tracepath google.com           # alternativa que já vem instalada
+mtr google.com                 # ping + traceroute ao vivo (sudo apt install mtr)
+resolvectl query google.com    # pergunta ao DNS
+dig google.com                 # consulta DNS detalhada
+dig +short google.com          # só o IP
+nslookup google.com            # consulta DNS simples
+```
+
+### Portas e serviços
+
+```bash
+sudo ss -tulnp                 # portas ouvindo + programa (t TCP, u UDP, l ouvindo, n números, p processo)
+ss -tn                         # conexões TCP estabelecidas
+sudo ss -tlnp | grep :22       # quem está na porta 22
+sudo lsof -i :80               # quem usa a porta 80
+nc -zv 192.168.0.57 22         # a porta 22 daquele IP está aberta?
+```
+
+### Conversando com servidores web
+
+```bash
+curl https://exemplo.com.br             # baixa a página
+curl -I https://exemplo.com.br          # só o cabeçalho (código 200, 301, 404...)
+curl -v https://exemplo.com.br          # mostra toda a conversa
+wget https://exemplo.com.br/arquivo.zip # baixa um arquivo
+curl ifconfig.me                        # mostra o seu IP público
+```
+
+### Servidor web de teste
+
+```bash
+mkdir -p ~/site && cd ~/site
+echo "<h1>Servidor de teste</h1>" > index.html
+python3 -m http.server 8080    # acesse http://IP-DO-SERVIDOR:8080 (Ctrl+C para parar)
+```
+
+### IP fixo no Ubuntu (netplan)
+
+```bash
+ls /etc/netplan/
+sudo nano /etc/netplan/50-cloud-init.yaml
+sudo netplan try      # testa e desfaz sozinho se você perder o acesso
+sudo netplan apply    # aplica
+```
+
+Exemplo de configuração:
+
+```yaml
+network:
+  version: 2
+  ethernets:
+    enp0s3:
+      dhcp4: false
+      addresses: [192.168.0.50/24]
+      routes:
+        - to: default
+          via: 192.168.0.1
+      nameservers:
+        addresses: [1.1.1.1, 8.8.8.8]
+```
+
+---
+
+## 19. SSH e cópia de arquivos
+
+```bash
+ssh usuario@192.168.0.57                 # conecta no servidor
+ssh -p 2222 usuario@192.168.0.57         # porta diferente da 22
+exit                                     # sai
+
+ssh-keygen -t ed25519                    # cria seu par de chaves (no SEU computador)
+ssh-copy-id usuario@192.168.0.57         # envia a chave pública para o servidor
+ssh usuario@192.168.0.57                 # agora entra sem senha
+
+scp arquivo.txt usuario@IP:/home/usuario/        # envia arquivo
+scp usuario@IP:/var/log/syslog ./                # baixa arquivo
+scp -r pasta/ usuario@IP:/home/usuario/          # envia pasta
+rsync -avz pasta/ usuario@IP:/home/usuario/pasta/ # sincroniza (só manda o que mudou)
+```
+
+> No Windows 10/11, o `ssh`, o `scp` e o `ssh-keygen` já vêm instalados no Terminal/PowerShell.
+
+---
+
+## 20. Firewall com ufw
+
+> ⚠️ **Antes de ligar o firewall num servidor acessado por SSH, libere o SSH.** Se inverter a ordem, você se tranca para fora. Na VM, a saída é abrir a janela do VirtualBox e rodar `sudo ufw disable`.
+
+### A ordem que salva
+
+```bash
+sudo ufw status                    # ver se está ligado
+sudo ufw default deny incoming     # bloqueia tudo que entra
+sudo ufw default allow outgoing    # libera tudo que sai
+sudo ufw allow OpenSSH             # libera o SSH ANTES de ligar
+sudo ufw enable                    # liga o firewall
+sudo ufw status verbose            # confere regras e políticas
+```
+
+### Regras
+
+| Comando | O que faz |
+|---|---|
+| `sudo ufw allow 80/tcp` | Libera a porta 80 (HTTP) |
+| `sudo ufw allow 443/tcp` | Libera a porta 443 (HTTPS) |
+| `sudo ufw allow 'Nginx Full'` | Libera o perfil do nginx (80 e 443) |
+| `sudo ufw allow 8000:8100/tcp` | Libera uma faixa de portas |
+| `sudo ufw allow from 192.168.0.15` | Libera tudo vindo de um IP |
+| `sudo ufw allow from 192.168.0.15 to any port 22` | SSH só a partir de um IP |
+| `sudo ufw allow from 192.168.0.0/24 to any port 3306` | Banco só para a rede local |
+| `sudo ufw deny 23` | Bloqueia uma porta |
+| `sudo ufw reject 25` | Recusa avisando quem tentou |
+| `sudo ufw limit OpenSSH` | Bloqueia quem tenta conectar muitas vezes seguidas |
+| `sudo ufw app list` | Perfis de aplicativos disponíveis |
+
+### Gerenciando
+
+| Comando | O que faz |
+|---|---|
+| `sudo ufw status numbered` | Lista as regras com número |
+| `sudo ufw delete 3` | Apaga a regra 3 (confira o número antes) |
+| `sudo ufw delete allow 80/tcp` | Apaga pela descrição |
+| `sudo ufw insert 1 deny from 203.0.113.10` | Coloca uma regra no topo |
+| `sudo ufw disable` | Desliga o firewall |
+| `sudo ufw reload` | Recarrega as regras |
+| `sudo ufw reset` | Apaga todas as regras e desliga |
+| `sudo ufw logging on` | Liga o registro de bloqueios |
+| `sudo tail -f /var/log/ufw.log` | Acompanha os bloqueios (`[UFW BLOCK]`) |
+
+> O ufw permite ping (ICMP echo) por padrão, mesmo com `deny incoming`. Segurança de verdade é fechar as portas dos serviços.
+
+### Testando de outro computador
+
+```bash
+nc -zv IP-DO-SERVIDOR 8080                       # Linux/macOS
+Test-NetConnection IP-DO-SERVIDOR -Port 8080     # Windows PowerShell
+```
+
+---
+
+## 21. Checklist diário do administrador
+
+Uma verificação rápida para fazer todo dia:
+
+```bash
+whoami                              # quem sou eu
+uptime                              # há quanto tempo está ligado e a carga
+df -h /                             # espaço em disco (atenção acima de 80%)
+free -h                             # memória disponível
+systemctl --failed                  # algum serviço caiu?
+systemctl status ssh --no-pager     # o acesso remoto está de pé?
+sudo ss -tulnp                      # o que está aberto
+sudo ufw status                     # o firewall está ligado?
+sudo tail -n 20 /var/log/auth.log   # últimos acessos e usos do sudo
+last -n 10                          # últimos logins
+apt list --upgradable 2>/dev/null   # atualizações pendentes
+```
+
+Script pronto (`checklist.sh`):
+
+```bash
+#!/usr/bin/env bash
+echo "== $(hostname) · $(date '+%d/%m/%Y %H:%M') =="
+echo; echo "-- Ligado há:";        uptime -p
+echo; echo "-- Disco:";            df -h / | tail -1
+echo; echo "-- Memória:";          free -h | awk '/Mem/ {print "usada " $3 " de " $2 " · disponível " $7}'
+echo; echo "-- Serviços com falha:"; systemctl --failed --no-legend || true
+echo; echo "-- Portas ouvindo:";   sudo ss -tulnH | awk '{print $1, $5}' | sort -u
+echo; echo "-- Firewall:";         sudo ufw status | head -1
+echo; echo "-- Senhas erradas hoje:"; sudo grep "$(date '+%b %e')" /var/log/auth.log | grep -c "Failed password"
+echo; echo "-- Atualizações pendentes:"; apt list --upgradable 2>/dev/null | tail -n +2 | wc -l
+```
+
+```bash
+chmod +x checklist.sh
+./checklist.sh
+```
+
+---
+
+## 22. Comandos perigosos
+
+Conheça para **não** usar sem pensar:
+
+| Comando | Por que é perigoso |
+|---|---|
+| `rm -rf /` ou `sudo rm -rf /*` | Apaga o sistema inteiro |
+| `rm -rf pasta /` (com espaço sobrando) | Um espaço transforma "apagar a pasta" em "apagar a raiz" |
+| `chmod -R 777 /` | Destrói a segurança de todo o sistema |
+| `chown -R usuario /` | Quebra o sistema; serviços deixam de funcionar |
+| `> arquivo-importante` | Esvazia o arquivo na hora |
+| `dd if=... of=/dev/sda` | Sobrescreve o disco inteiro |
+| `:(){ :\|:& };:` | "Fork bomb": trava o servidor criando processos sem parar |
+| `curl site \| sudo bash` | Executa como root um script que você não leu |
+| `sudo ufw enable` sem liberar o SSH | Tranca você para fora do servidor remoto |
+
+---
+
+## Licença
+
+Material de estudo do canal **Terminal Aberto**, de Jorge Scatolin · [P&S DataSec](https://psdatasec.com.br). Pode usar e compartilhar citando a fonte.
