@@ -1,8 +1,7 @@
 <a id="topo"></a>
 
-<p align="center">
-  <img src="assets/banner.png" alt="Linux na prática · guia de comandos" width="100%">
-</p>
+<h1 align="center">🐧 Linux na prática</h1>
+<p align="center"><b>Guia de comandos para quem administra servidores</b></p>
 
 <p align="center">
   <a href="https://www.youtube.com/@OpenTerm"><img src="https://img.shields.io/badge/YouTube-Terminal%20Aberto-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="YouTube"></a>
@@ -35,9 +34,7 @@
 > [!TIP]
 > Todos os comandos foram testados em **Ubuntu Server** e funcionam também em Debian e derivados. Para ir direto a um comando, use `Ctrl + F` nesta página.
 
-<p align="center"><img src="assets/servidor_muitos_servicos.jpg" alt="Um servidor Linux: muitos serviços para muitos usuários" width="760"></p>
-
-<p align="center"><i>Um servidor Linux é um lugar onde muitos serviços rodam para muitos usuários.</i></p>
+> *Um servidor Linux é um lugar onde muitos serviços rodam para muitos usuários.*
 
 ## 🗂️ Sumário
 
@@ -139,8 +136,6 @@ which python3
 
 ### Caminho absoluto x relativo
 
-<p align="center"><img src="assets/caminhos.jpg" alt="Caminho absoluto e relativo" width="760"></p>
-
 ```bash
 cd /home/jorge/projetos   # absoluto: começa na raiz, funciona de qualquer lugar
 cd projetos               # relativo: parte da pasta atual
@@ -163,8 +158,6 @@ cd ./script.sh            # ./ = "nesta pasta"
 <a id="s4"></a>
 
 ## 🌳 4. A árvore do Linux
-
-<p align="center"><img src="assets/arvore_diretorios.jpg" alt="Árvore de diretórios do Linux" width="760"></p>
 
 ```
 /
@@ -351,8 +344,6 @@ whereis ssh           # programa, configuração e manual
 
 ## 🔀 8. Redirecionamento e pipe
 
-<p align="center"><img src="assets/maior_e_maior_maior.jpg" alt="Diferença entre > e >>" width="760"></p>
-
 | Símbolo | O que faz | Exemplo |
 |---|---|---|
 | `>` | Envia a saída para um arquivo, **apagando** o conteúdo | `ls > lista.txt` |
@@ -450,8 +441,6 @@ Opções do `tar`: `c` criar · `x` extrair · `t` listar · `z` gzip · `v` mos
 
 ### Lendo o `ls -l`
 
-<p align="center"><img src="assets/permissoes.jpg" alt="Lendo as permissões" width="760"></p>
-
 ```
 -rwxr-xr--  1  jorge  equipe  1234  dez  3 19:00  script.sh
 │└┬┘└┬┘└┬┘     └─┬─┘  └──┬─┘
@@ -484,8 +473,6 @@ chmod -R g+w pasta/       # aplica em tudo dentro da pasta
 `u` dono · `g` grupo · `o` outros · `a` todos · `+` adiciona · `-` retira · `=` define
 
 ### chmod com números
-
-<p align="center"><img src="assets/chmod_numeros.jpg" alt="chmod com números" width="760"></p>
 
 Some os valores: **r = 4, w = 2, x = 1**.
 
@@ -801,8 +788,6 @@ rsync -avz pasta/ usuario@IP:/home/usuario/pasta/ # sincroniza (só manda o que 
 
 ### A ordem que salva
 
-<p align="center"><img src="assets/ufw_ordem.jpg" alt="A ordem certa no ufw" width="760"></p>
-
 ```bash
 sudo ufw status                    # ver se está ligado
 sudo ufw default deny incoming     # bloqueia tudo que entra
@@ -860,7 +845,7 @@ Test-NetConnection IP-DO-SERVIDOR -Port 8080     # Windows PowerShell
 
 ## ✅ 21. Checklist diário do administrador
 
-Uma verificação rápida para fazer todo dia. O mesmo roteiro está pronto no arquivo [`checklist.sh`](checklist.sh).
+Uma verificação rápida para fazer todo dia. O script completo está logo abaixo.
 
 ```bash
 whoami                              # quem sou eu
